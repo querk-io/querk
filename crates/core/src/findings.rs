@@ -50,11 +50,24 @@ pub(crate) fn ms(v: f64) -> String {
 }
 
 fn kb(v: f64) -> String {
-    if v >= 1024.0 { format!("{:.0} MB", v / 1024.0) } else { format!("{v:.0} kB") }
+    if v >= 1024.0 {
+        format!("{:.0} MB", v / 1024.0)
+    } else {
+        format!("{v:.0} kB")
+    }
 }
 
 fn pct(v: f64) -> String {
     format!("{:.0}%", v * 100.0)
+}
+
+/// Never rounds up to 100%: something was kept.
+fn discarded(v: f64) -> String {
+    if v > 0.999 && v < 1.0 {
+        "over 99.9%".into()
+    } else {
+        format!("{:.1}%", v * 100.0)
+    }
 }
 
 fn name(n: &Node) -> String {
@@ -67,18 +80,41 @@ fn name(n: &Node) -> String {
 
 fn ident(s: &str) -> String {
     let simple = s.starts_with(|c: char| c.is_ascii_lowercase() || c == '_')
-        && s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
-    if simple { s.into() } else { format!("\"{}\"", s.replace('"', "\"\"")) }
+        && s.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+    if simple {
+        s.into()
+    } else {
+        format!("\"{}\"", s.replace('"', "\"\""))
+    }
 }
 
 fn index_sql(table: &str, using: &str, cols: &[String]) -> (String, String) {
     let slug = |s: &str| {
-        s.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty() && !matches!(*w, "DESC" | "ASC" | "ops" | "text" | "pattern" | "gin" | "trgm")).collect::<Vec<_>>().join("_").to_lowercase()
+        s.split(|c: char| !c.is_ascii_alphanumeric())
+            .filter(|w| {
+                !w.is_empty()
+                    && !matches!(
+                        *w,
+                        "DESC" | "ASC" | "ops" | "text" | "pattern" | "gin" | "trgm"
+                    )
+            })
+            .collect::<Vec<_>>()
+            .join("_")
+            .to_lowercase()
     };
-    let mut ix = format!("idx_{}_{}", slug(table), cols.iter().map(|c| slug(c)).collect::<Vec<_>>().join("_"));
+    let mut ix = format!(
+        "idx_{}_{}",
+        slug(table),
+        cols.iter().map(|c| slug(c)).collect::<Vec<_>>().join("_")
+    );
     ix.truncate(60);
     (
-        format!("CREATE INDEX CONCURRENTLY {ix}\n  ON {}{using} ({});", ident(table), cols.join(", ")),
+        format!(
+            "CREATE INDEX CONCURRENTLY {ix}\n  ON {}{using} ({});",
+            ident(table),
+            cols.join(", ")
+        ),
         format!("DROP INDEX CONCURRENTLY {ix};"),
     )
 }
@@ -99,7 +135,13 @@ fn sort_above(plan: &Plan, n: &Node) -> Option<Vec<String>> {
                 let (c, dir) = k.split_once(' ').map_or((k.as_str(), ""), |(c, d)| (c, d));
                 let c = c.rsplit('.').next().unwrap_or(c);
                 let plain = !c.is_empty() && c.chars().all(|x| x.is_alphanumeric() || x == '_');
-                plain.then(|| if dir.is_empty() { c.to_string() } else { format!("{c} {dir}") })
+                plain.then(|| {
+                    if dir.is_empty() {
+                        c.to_string()
+                    } else {
+                        format!("{c} {dir}")
+                    }
+                })
             })
             .collect();
     }
@@ -113,15 +155,24 @@ fn columns(plan: &Plan, n: &Node, ts: &[Term]) -> Vec<String> {
     let any: Vec<String> = pick(Op::Any).collect();
     let range = pick(Op::Range).next();
     let sort = sort_above(plan, n).unwrap_or_default();
-    let sort_col = sort.first().map(|s| s.split(' ').next().unwrap_or(s).to_string());
+    let sort_col = sort
+        .first()
+        .map(|s| s.split(' ').next().unwrap_or(s).to_string());
     if any.is_empty() && !sort.is_empty() && (range.is_none() || range == sort_col) {
-        cols.extend(sort.into_iter().filter(|s| !ts.iter().any(|t| t.op == Op::Eq && Some(t.col.as_str()) == s.split(' ').next())));
+        cols.extend(sort.into_iter().filter(|s| {
+            !ts.iter()
+                .any(|t| t.op == Op::Eq && Some(t.col.as_str()) == s.split(' ').next())
+        }));
     } else {
         cols.extend(any);
         cols.extend(range);
     }
     if cols.is_empty() {
-        cols.extend(pick(Op::Prefix).next().map(|c| format!("{c} text_pattern_ops")));
+        cols.extend(
+            pick(Op::Prefix)
+                .next()
+                .map(|c| format!("{c} text_pattern_ops")),
+        );
     }
     cols.truncate(4);
     cols
@@ -229,7 +280,9 @@ pub(crate) fn find(plan: &Plan) -> Vec<Finding> {
     }
     out.sort_by(|a, b| {
         let share = |f: &Finding| f.node.map_or(0.0, |i| plan.nodes[i].share);
-        a.severity.cmp(&b.severity).then(share(b).total_cmp(&share(a)))
+        a.severity
+            .cmp(&b.severity)
+            .then(share(b).total_cmp(&share(a)))
     });
     out
 }
@@ -242,18 +295,31 @@ fn scan_rules(plan: &Plan, n: &Node, out: &mut Vec<Finding>) {
     let seq = n.label.ends_with("Seq Scan");
 
     // Handled by the join rule, which knows the column to index.
-    let inner_seq = seq && loops > plan.procs(n.id) && plan.ancestors(n.id).any(|a| a.label.starts_with("Nested Loop"));
+    let inner_seq = seq
+        && loops > plan.procs(n.id)
+        && plan
+            .ancestors(n.id)
+            .any(|a| a.label.starts_with("Nested Loop"));
 
     if seq && !inner_seq && removed >= 5_000.0 && removed > kept * 4.0 && n.share >= 0.1 {
         let read = removed + kept;
         let mut f = Finding {
             rule: "seq-scan-filter",
-            severity: if n.share >= 0.4 { Severity::High } else { Severity::Medium },
+            severity: if n.share >= 0.4 {
+                Severity::High
+            } else {
+                Severity::Medium
+            },
             node: Some(n.id),
-            title: format!("{} reads {} rows to keep {}", name(n), count(read), count(kept)),
+            title: format!(
+                "{} reads {} rows to keep {}",
+                name(n),
+                count(read),
+                count(kept)
+            ),
             detail: format!(
-                "It throws away {:.1}% of what it reads and takes {} of the {}.",
-                removed / read * 100.0,
+                "It throws away {} of what it reads and takes {} of the {}.",
+                discarded(removed / read),
                 pct(n.share),
                 if plan.timed { "time" } else { "cost" }
             ),
@@ -284,7 +350,12 @@ fn scan_rules(plan: &Plan, n: &Node, out: &mut Vec<Finding>) {
         out.push(f);
     }
 
-    if n.label.contains("Index") && !n.label.contains("Bitmap") && removed >= 5_000.0 && removed > kept * 10.0 && n.share >= 0.1 {
+    if n.label.contains("Index")
+        && !n.label.contains("Bitmap")
+        && removed >= 5_000.0
+        && removed > kept * 10.0
+        && n.share >= 0.1
+    {
         out.push(Finding {
             rule: "index-filter",
             severity: if n.share >= 0.4 { Severity::High } else { Severity::Medium },
@@ -330,7 +401,10 @@ fn scan_rules(plan: &Plan, n: &Node, out: &mut Vec<Finding>) {
 /// Round up to something a person would type.
 fn work_mem(need_kb: f64) -> String {
     let mb = (need_kb / 1024.0).max(8.0);
-    let step = [8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512.0, 1024.0].into_iter().find(|s| *s >= mb).unwrap_or(1024.0);
+    let step = [8.0, 16.0, 32.0, 64.0, 128.0, 256.0, 512.0, 1024.0]
+        .into_iter()
+        .find(|s| *s >= mb)
+        .unwrap_or(1024.0);
     format!("{step:.0}MB")
 }
 
@@ -365,11 +439,15 @@ fn loop_rules(plan: &Plan, n: &Node, out: &mut Vec<Finding>) {
     if !n.label.starts_with("Nested Loop") {
         return;
     }
-    let Some(inner) = plan.children(n.id).filter(|c| c.subplan.is_none()).nth(1) else { return };
+    let Some(inner) = plan.children(n.id).filter(|c| c.subplan.is_none()).nth(1) else {
+        return;
+    };
     // Look through Materialize and Memoize to the scan underneath.
     let mut scan = inner;
     while matches!(scan.label.as_str(), "Materialize" | "Memoize") {
-        let Some(c) = plan.children(scan.id).next() else { return };
+        let Some(c) = plan.children(scan.id).next() else {
+            return;
+        };
         scan = c;
     }
     let seq = scan.label.ends_with("Seq Scan");
@@ -381,8 +459,14 @@ fn loop_rules(plan: &Plan, n: &Node, out: &mut Vec<Finding>) {
         return;
     }
     let table = scan.relation.as_deref().unwrap_or("the inner table");
-    let names: Vec<&str> = [scan.alias.as_deref(), scan.relation.as_deref()].into_iter().flatten().collect();
-    let col = [n.join_filter.as_deref(), scan.filter.as_deref()].into_iter().flatten().find_map(|c| join_column(c, &names));
+    let names: Vec<&str> = [scan.alias.as_deref(), scan.relation.as_deref()]
+        .into_iter()
+        .flatten()
+        .collect();
+    let col = [n.join_filter.as_deref(), scan.filter.as_deref()]
+        .into_iter()
+        .flatten()
+        .find_map(|c| join_column(c, &names));
     let sql = col.map(|c| index_sql(table, "", &[c]));
     out.push(Finding {
         rule: "nested-seq-scan",
@@ -400,18 +484,31 @@ fn join_scan_rule(plan: &Plan, n: &Node, out: &mut Vec<Finding>) {
     if !n.label.contains("Hash") && !n.label.contains("Merge") || n.join_cond.is_none() {
         return;
     }
-    let sides: Vec<&Node> = plan.children(n.id).filter(|c| c.subplan.is_none()).collect();
+    let sides: Vec<&Node> = plan
+        .children(n.id)
+        .filter(|c| c.subplan.is_none())
+        .collect();
     let [a, b] = sides.as_slice() else { return };
     let matched = n.rows_out.unwrap_or(f64::MAX);
     for (big, small) in [(a, b), (b, a)] {
         let mut scan = *big;
-        while matches!(scan.label.as_str(), "Hash" | "Sort" | "Gather" | "Gather Merge" | "Parallel Hash") {
-            let Some(c) = plan.children(scan.id).next() else { return };
+        while matches!(
+            scan.label.as_str(),
+            "Hash" | "Sort" | "Gather" | "Gather Merge" | "Parallel Hash"
+        ) {
+            let Some(c) = plan.children(scan.id).next() else {
+                return;
+            };
             scan = c;
         }
         let read = scan.rows_out.unwrap_or(0.0);
         let few = read / 50.0;
-        if !scan.label.ends_with("Seq Scan") || scan.filter.is_some() || read < 20_000.0 || small.rows_out.unwrap_or(f64::MAX) > few || matched > few {
+        if !scan.label.ends_with("Seq Scan")
+            || scan.filter.is_some()
+            || read < 20_000.0
+            || small.rows_out.unwrap_or(f64::MAX) > few
+            || matched > few
+        {
             continue;
         }
         // The join above the scan spends its time probing the same rows.
@@ -420,8 +517,13 @@ fn join_scan_rule(plan: &Plan, n: &Node, out: &mut Vec<Finding>) {
             continue;
         }
         let table = scan.relation.as_deref().unwrap_or("this table");
-        let names: Vec<&str> = [scan.alias.as_deref(), scan.relation.as_deref()].into_iter().flatten().collect();
-        let Some(col) = n.join_cond.as_deref().and_then(|c| join_column(c, &names)) else { continue };
+        let names: Vec<&str> = [scan.alias.as_deref(), scan.relation.as_deref()]
+            .into_iter()
+            .flatten()
+            .collect();
+        let Some(col) = n.join_cond.as_deref().and_then(|c| join_column(c, &names)) else {
+            continue;
+        };
         // Almost always the primary key, so the planner already had an index and passed on it.
         if col == "id" {
             continue;
@@ -455,10 +557,26 @@ fn estimate_rule(plan: &Plan, out: &mut Vec<Finding>) {
         .iter()
         .filter(|n| !under_limit(n))
         .filter_map(|n| off(n).map(|o| (n, o)))
-        .filter(|(n, o)| o.2 >= 10.0 && !plan.children(n.id).any(|c| off(c).is_some_and(|x| x.2 >= 10.0)))
+        .filter(|(n, o)| {
+            o.2 >= 10.0
+                && !plan
+                    .children(n.id)
+                    .any(|c| off(c).is_some_and(|x| x.2 >= 10.0))
+        })
         .max_by(|a, b| a.1 .2.total_cmp(&b.1 .2));
-    let Some((n, (est, act, ratio))) = hit else { return };
-    let cols: Vec<String> = n.filter.as_deref().or(n.index_cond.as_deref()).and_then(terms).unwrap_or_default().into_iter().map(|t| t.col).filter(|c| !c.contains('(')).collect();
+    let Some((n, (est, act, ratio))) = hit else {
+        return;
+    };
+    let cols: Vec<String> = n
+        .filter
+        .as_deref()
+        .or(n.index_cond.as_deref())
+        .and_then(terms)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|t| t.col)
+        .filter(|c| !c.contains('('))
+        .collect();
     let fix = n.relation.as_deref().filter(|_| n.label.contains("Scan") && !n.label.starts_with("CTE") && !n.label.starts_with("Function")).map(|t| {
         let t = ident(t);
         if cols.len() >= 2 {
@@ -469,10 +587,22 @@ fn estimate_rule(plan: &Plan, out: &mut Vec<Finding>) {
     });
     out.push(Finding {
         rule: "row-estimate",
-        severity: if ratio >= 100.0 { Severity::Medium } else { Severity::Low },
+        severity: if ratio >= 100.0 {
+            Severity::Medium
+        } else {
+            Severity::Low
+        },
         node: Some(n.id),
-        title: format!("Planner expected {} rows here and got {}", count(est), count(act)),
-        detail: format!("{} is off by {:.0}x, and every node above it is planned on that number.", name(n), ratio),
+        title: format!(
+            "Planner expected {} rows here and got {}",
+            count(est),
+            count(act)
+        ),
+        detail: format!(
+            "{} is off by {:.0}x, and every node above it is planned on that number.",
+            name(n),
+            ratio
+        ),
         fix,
         rollback: None,
     });

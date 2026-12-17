@@ -145,7 +145,10 @@ pub fn classify(input: &str) -> InputKind {
     if text::looks_like_plan(t) {
         return InputKind::PlanText;
     }
-    if t.lines().take(50).any(|l| l.contains("duration: ") && l.contains(" ms")) {
+    if t.lines()
+        .take(50)
+        .any(|l| l.contains("duration: ") && l.contains(" ms"))
+    {
         return InputKind::Log;
     }
     InputKind::Sql
@@ -190,7 +193,9 @@ impl Plan {
     }
     /// Processes sharing this node's work: the leader plus workers, below a Gather.
     pub(crate) fn procs(&self, id: usize) -> f64 {
-        self.ancestors(id).find(|a| a.label.starts_with("Gather")).map_or(1.0, |g| g.workers_launched.unwrap_or(0.0) + 1.0)
+        self.ancestors(id)
+            .find(|a| a.label.starts_with("Gather"))
+            .map_or(1.0, |g| g.workers_launched.unwrap_or(0.0) + 1.0)
     }
     /// The node whose condition uses this InitPlan's result.
     fn user_of(&self, x: &Node) -> Option<usize> {
@@ -203,11 +208,16 @@ impl Plan {
             .filter(|n| n.id != x.id && !self.ancestors(n.id).any(|a| a.id == x.id))
             .filter(|n| n.total_ms.unwrap_or(0.0) >= spends * 0.95)
             .find(|n| {
-                [&n.filter, &n.index_cond, &n.join_cond, &n.join_filter].into_iter().flatten().any(|c| {
-                    x.result_refs.iter().any(|r| {
-                        c.match_indices(r.as_str()).any(|(i, _)| !c[i + r.len()..].starts_with(|d: char| d.is_ascii_digit()))
+                [&n.filter, &n.index_cond, &n.join_cond, &n.join_filter]
+                    .into_iter()
+                    .flatten()
+                    .any(|c| {
+                        x.result_refs.iter().any(|r| {
+                            c.match_indices(r.as_str()).any(|(i, _)| {
+                                !c[i + r.len()..].starts_with(|d: char| d.is_ascii_digit())
+                            })
+                        })
                     })
-                })
             })
             .map(|n| n.id)
     }
@@ -236,7 +246,10 @@ impl Plan {
 
 fn derive(plan: &mut Plan) {
     let n = plan.nodes.len();
-    plan.analyzed = plan.nodes.iter().any(|x| x.loops.is_some() || x.never_executed);
+    plan.analyzed = plan
+        .nodes
+        .iter()
+        .any(|x| x.loops.is_some() || x.never_executed);
     plan.timed = plan.nodes.iter().any(|x| x.actual_ms.is_some());
 
     let procs: Vec<f64> = (0..n).map(|i| plan.procs(i)).collect();
@@ -260,12 +273,18 @@ fn derive(plan: &mut Plan) {
     // Inclusive minus children. A CTE's time is spent by the scans that read it,
     // not by the node it is printed under.
     let inclusive = |p: &Plan, i: usize| -> f64 {
-        if p.timed { p.nodes[i].total_ms.unwrap_or(0.0) } else { p.nodes[i].total_cost.unwrap_or(0.0) }
+        if p.timed {
+            p.nodes[i].total_ms.unwrap_or(0.0)
+        } else {
+            p.nodes[i].total_cost.unwrap_or(0.0)
+        }
     };
     let mut own: Vec<f64> = (0..n).map(|i| inclusive(plan, i)).collect();
     let mut ctes = Vec::new();
     for i in 0..n {
-        let Some(p) = plan.nodes[i].parent else { continue };
+        let Some(p) = plan.nodes[i].parent else {
+            continue;
+        };
         let x = &plan.nodes[i];
         if plan.timed && x.subplan.as_deref().is_some_and(|s| s.starts_with("CTE ")) {
             ctes.push(i);
@@ -278,8 +297,11 @@ fn derive(plan: &mut Plan) {
     // A CTE runs a bit at a time inside whichever scans read it.
     for i in ctes.into_iter().rev() {
         let cte = plan.nodes[i].subplan.as_deref().map(|s| &s[4..]);
-        let mut readers: Vec<usize> =
-            (0..n).filter(|j| plan.nodes[*j].label == "CTE Scan" && plan.nodes[*j].relation.as_deref() == cte).collect();
+        let mut readers: Vec<usize> = (0..n)
+            .filter(|j| {
+                plan.nodes[*j].label == "CTE Scan" && plan.nodes[*j].relation.as_deref() == cte
+            })
+            .collect();
         readers.sort_by(|a, b| own[*b].total_cmp(&own[*a]));
         let mut left = inclusive(plan, i);
         for r in readers {
@@ -317,7 +339,10 @@ fn derive(plan: &mut Plan) {
 /// Strip schema and quotes for display: `public."Orders"` -> `Orders`.
 pub(crate) fn bare(name: &str) -> String {
     let last = if name.ends_with('"') {
-        name.trim_end_matches('"').rsplit('"').next().unwrap_or(name)
+        name.trim_end_matches('"')
+            .rsplit('"')
+            .next()
+            .unwrap_or(name)
     } else {
         name.rsplit('.').next().unwrap_or(name)
     };

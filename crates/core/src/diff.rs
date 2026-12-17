@@ -42,7 +42,10 @@ fn scans(p: &Plan) -> Vec<(&str, &Node)> {
 }
 
 fn access(n: &Node) -> String {
-    let base = n.label.trim_start_matches("Parallel ").trim_end_matches(" Backward");
+    let base = n
+        .label
+        .trim_start_matches("Parallel ")
+        .trim_end_matches(" Backward");
     match &n.index {
         Some(i) => format!("{base} using {i}"),
         None => base.to_string(),
@@ -60,18 +63,37 @@ pub fn diff(old: &Plan, new: &Plan, limit: f64) -> Diff {
 
     let (a, mut b) = (scans(old), scans(new));
     for (rel, o) in &a {
-        let Some(i) = b.iter().position(|(r, _)| r == rel) else { continue };
+        let Some(i) = b.iter().position(|(r, _)| r == rel) else {
+            continue;
+        };
         let (_, n) = b.remove(i);
         let (was, now) = (access(o), access(n));
         if was != now {
             let worse = now.contains("Seq Scan") && !was.contains("Seq Scan");
-            changes.push(Change { worse, text: format!("{rel}: {was} became {now}") });
+            changes.push(Change {
+                worse,
+                text: format!("{rel}: {was} became {now}"),
+            });
         }
     }
-    let spills = |p: &Plan| p.nodes.iter().filter(|n| n.sort_disk_kb.unwrap_or(0.0) > 0.0 || n.hash_batches.unwrap_or(1.0) > 1.0).count();
+    let spills = |p: &Plan| {
+        p.nodes
+            .iter()
+            .filter(|n| n.sort_disk_kb.unwrap_or(0.0) > 0.0 || n.hash_batches.unwrap_or(1.0) > 1.0)
+            .count()
+    };
     match (spills(old), spills(new)) {
-        (x, y) if y > x => changes.push(Change { worse: true, text: format!("{y} node{} now spill to disk, up from {x}", if y == 1 { "" } else { "s" }) }),
-        (x, y) if y < x => changes.push(Change { worse: false, text: format!("{y} nodes spill to disk, down from {x}") }),
+        (x, y) if y > x => changes.push(Change {
+            worse: true,
+            text: format!(
+                "{y} node{} now spill to disk, up from {x}",
+                if y == 1 { "" } else { "s" }
+            ),
+        }),
+        (x, y) if y < x => changes.push(Change {
+            worse: false,
+            text: format!("{y} nodes spill to disk, down from {x}"),
+        }),
         _ => {}
     }
 
@@ -84,10 +106,16 @@ pub fn diff(old: &Plan, new: &Plan, limit: f64) -> Diff {
         }
         if y > x * limit {
             up = true;
-            changes.push(Change { worse: true, text: format!("{what} went from {} to {}", show(x), show(y)) });
+            changes.push(Change {
+                worse: true,
+                text: format!("{what} went from {} to {}", show(x), show(y)),
+            });
         } else if y * limit < x {
             down = true;
-            changes.push(Change { worse: false, text: format!("{what} went from {} to {}", show(x), show(y)) });
+            changes.push(Change {
+                worse: false,
+                text: format!("{what} went from {} to {}", show(x), show(y)),
+            });
         }
     };
     // Reality beats estimates: cost only decides when nothing was measured.
@@ -99,7 +127,11 @@ pub fn diff(old: &Plan, new: &Plan, limit: f64) -> Diff {
     } else {
         weigh("Planner cost", cost, 100.0, &|v| format!("{v:.0}"));
     }
-    if down && changes.iter().all(|c| !c.worse || c.text.contains(" became ")) {
+    if down
+        && changes
+            .iter()
+            .all(|c| !c.worse || c.text.contains(" became "))
+    {
         up = false;
     }
     let verdict = match (up, down) {
@@ -108,5 +140,12 @@ pub fn diff(old: &Plan, new: &Plan, limit: f64) -> Diff {
         _ if same_shape => Verdict::Same,
         _ => Verdict::Changed,
     };
-    Diff { verdict, same_shape, cost, ms: time, blocks, changes }
+    Diff {
+        verdict,
+        same_shape,
+        cost,
+        ms: time,
+        blocks,
+        changes,
+    }
 }

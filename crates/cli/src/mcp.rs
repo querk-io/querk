@@ -17,10 +17,14 @@ pub fn serve() -> Res<()> {
         }
         let reply = match serde_json::from_str::<Value>(&line) {
             Ok(m) => handle(&m),
-            Err(_) => Some(json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}})),
+            Err(_) => Some(
+                json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),
+            ),
         };
         if let Some(r) = reply {
-            writeln!(out, "{r}").and_then(|_| out.flush()).map_err(|e| e.to_string())?;
+            writeln!(out, "{r}")
+                .and_then(|_| out.flush())
+                .map_err(|e| e.to_string())?;
         }
     }
     Ok(())
@@ -32,7 +36,10 @@ fn handle(m: &Value) -> Option<Value> {
     let body = match method {
         "initialize" => {
             let asked = m["params"]["protocolVersion"].as_str().unwrap_or_default();
-            let v = PROTOCOLS.iter().find(|p| **p == asked).unwrap_or(&PROTOCOLS[0]);
+            let v = PROTOCOLS
+                .iter()
+                .find(|p| **p == asked)
+                .unwrap_or(&PROTOCOLS[0]);
             Ok(json!({
                 "protocolVersion": v,
                 "capabilities": {"tools": {}},
@@ -80,15 +87,29 @@ fn tools() -> Value {
 
 fn call(p: &Value) -> Value {
     let a = &p["arguments"];
-    let arg = |k: &str| a[k].as_str().filter(|s| !s.trim().is_empty()).ok_or(format!("'{k}' is required"));
+    let arg = |k: &str| {
+        a[k].as_str()
+            .filter(|s| !s.trim().is_empty())
+            .ok_or(format!("'{k}' is required"))
+    };
     let r: Res<String> = match p["name"].as_str().unwrap_or_default() {
-        "read_plan" => arg("plan").and_then(|s| querk_core::analyze(s).map(|r| render::report(&r, false)).map_err(|e| e.0)),
+        "read_plan" => arg("plan").and_then(|s| {
+            querk_core::analyze(s)
+                .map(|r| render::report(&r, false))
+                .map_err(|e| e.0)
+        }),
         "diff_plans" => (|| {
             let p = |k: &str| querk_core::parse(arg(k)?).map_err(|e| format!("{k}: {e}"));
-            Ok(render::diff(&querk_core::diff(&p("before")?, &p("after")?, 1.5), false))
+            Ok(render::diff(
+                &querk_core::diff(&p("before")?, &p("after")?, 1.5),
+                false,
+            ))
         })(),
         "review_query" => arg("input").and_then(api::review).map(|v| {
-            let url = v["review_url"].as_str().map(|u| format!("\n\n{u}")).unwrap_or_default();
+            let url = v["review_url"]
+                .as_str()
+                .map(|u| format!("\n\n{u}"))
+                .unwrap_or_default();
             format!("{}{url}", v["review_md"].as_str().unwrap_or_default())
         }),
         other => Err(format!("No tool called '{other}'")),
@@ -109,10 +130,14 @@ mod tests {
         let r = handle(&json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}})).unwrap();
         assert_eq!(r["result"]["protocolVersion"], "2024-11-05");
         assert!(handle(&json!({"jsonrpc":"2.0","method":"notifications/initialized"})).is_none());
-        assert_eq!(handle(&json!({"jsonrpc":"2.0","id":"a","method":"nope"})).unwrap()["error"]["code"], -32601);
+        assert_eq!(
+            handle(&json!({"jsonrpc":"2.0","id":"a","method":"nope"})).unwrap()["error"]["code"],
+            -32601
+        );
         let r = handle(&json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"read_plan","arguments":{"plan":"select 1"}}})).unwrap();
         assert_eq!(r["result"]["isError"], true);
-        let plan = "Seq Scan on t  (cost=0.00..9.00 rows=1 width=4) (actual time=0.1..5.0 rows=1 loops=1)";
+        let plan =
+            "Seq Scan on t  (cost=0.00..9.00 rows=1 width=4) (actual time=0.1..5.0 rows=1 loops=1)";
         let r = handle(&json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"read_plan","arguments":{"plan":plan}}})).unwrap();
         assert_eq!(r["result"]["isError"], false);
     }

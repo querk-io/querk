@@ -51,7 +51,8 @@ pub fn single_statement(src: &str) -> Result<&str, String> {
                 continue;
             }
             q @ (b'\'' | b'"') => {
-                let prefixed = i > 0 && matches!(b[i - 1], b'e' | b'E') && (i < 2 || !word(b[i - 2]));
+                let prefixed =
+                    i > 0 && matches!(b[i - 1], b'e' | b'E') && (i < 2 || !word(b[i - 2]));
                 let escapes = q == b'\'' && prefixed;
                 let mut j = i + 1;
                 loop {
@@ -96,8 +97,20 @@ pub fn single_statement(src: &str) -> Result<&str, String> {
     }
     let body = src[..end.unwrap_or(src.len())].trim();
     let first = first_word(body);
-    if !["select", "with", "insert", "update", "delete", "merge", "values", "table"].contains(&first.as_str()) && !body.starts_with('(') {
-        return Err(format!("EXPLAIN can't plan a statement that starts with {}", if first.is_empty() { "that".into() } else { first.to_uppercase() }));
+    if ![
+        "select", "with", "insert", "update", "delete", "merge", "values", "table",
+    ]
+    .contains(&first.as_str())
+        && !body.starts_with('(')
+    {
+        return Err(format!(
+            "EXPLAIN can't plan a statement that starts with {}",
+            if first.is_empty() {
+                "that".into()
+            } else {
+                first.to_uppercase()
+            }
+        ));
     }
     Ok(body)
 }
@@ -130,14 +143,20 @@ fn first_word(mut s: &str) -> String {
             }
             s = &s[j..];
         } else {
-            return s.chars().take_while(|c| c.is_ascii_alphabetic()).collect::<String>().to_lowercase();
+            return s
+                .chars()
+                .take_while(|c| c.is_ascii_alphabetic())
+                .collect::<String>()
+                .to_lowercase();
         }
     }
 }
 
 /// `$1`-style parameters, outside quotes closely enough for choosing GENERIC_PLAN.
 pub fn has_params(s: &str) -> bool {
-    s.as_bytes().windows(2).any(|w| w[0] == b'$' && w[1].is_ascii_digit())
+    s.as_bytes()
+        .windows(2)
+        .any(|w| w[0] == b'$' && w[1].is_ascii_digit())
 }
 
 #[cfg(test)]
@@ -155,7 +174,11 @@ mod tests {
             "select $f$ a ; b $f$",
             "(select 1) union (select 2)",
         ] {
-            assert!(single_statement(ok).is_ok(), "{ok}: {:?}", single_statement(ok));
+            assert!(
+                single_statement(ok).is_ok(),
+                "{ok}: {:?}",
+                single_statement(ok)
+            );
         }
         assert_eq!(single_statement("select 1 ; ").unwrap(), "select 1");
     }

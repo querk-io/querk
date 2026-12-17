@@ -10,8 +10,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      11.954,
-      0.131
+      10.886,
+      0.168
      ]
     },
     {
@@ -19,8 +19,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.618,
-      0.212
+      10.667,
+      0.178
      ]
     },
     {
@@ -28,7 +28,7 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      4.491,
+      3.968,
       0.043
      ]
     },
@@ -37,8 +37,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      13.559,
-      0.099
+      12.256,
+      0.08
      ]
     },
     {
@@ -46,8 +46,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      18.368,
-      0.4
+      17.404,
+      0.375
      ]
     },
     {
@@ -60,8 +60,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      163.442,
-      0.14
+      177.192,
+      0.163
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      3.828,
+      0.09
      ]
     },
     {
@@ -190,8 +199,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      12.395,
-      0.129
+      12.227,
+      0.124
      ]
     },
     {
@@ -199,8 +208,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      12.13,
-      0.196
+      11.192,
+      0.185
      ]
     },
     {
@@ -209,7 +218,7 @@
      "rule": "seq-scan-filter",
      "ms": [
       3.423,
-      0.043
+      0.039
      ]
     },
     {
@@ -217,8 +226,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      14.028,
-      0.085
+      12.514,
+      0.091
      ]
     },
     {
@@ -226,8 +235,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      19.75,
-      0.39
+      17.272,
+      0.37
      ]
     },
     {
@@ -240,8 +249,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      195.835,
-      0.14
+      193.059,
+      0.173
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      4.229,
+      0.104
      ]
     },
     {
@@ -370,8 +388,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      12.67,
-      0.18
+      12.409,
+      0.163
      ]
     },
     {
@@ -379,8 +397,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.778,
-      0.216
+      11.759,
+      0.311
      ]
     },
     {
@@ -388,8 +406,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.757,
-      0.085
+      4.871,
+      0.041
      ]
     },
     {
@@ -397,8 +415,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      13.246,
-      0.155
+      12.721,
+      0.127
      ]
     },
     {
@@ -406,8 +424,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      18.497,
-      0.398
+      17.889,
+      0.365
      ]
     },
     {
@@ -420,8 +438,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      199.672,
-      0.175
+      198.016,
+      0.165
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      4.09,
+      0.108
      ]
     },
     {
@@ -550,8 +577,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      10.778,
-      0.132
+      11.016,
+      0.104
      ]
     },
     {
@@ -559,8 +586,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      9.738,
-      0.171
+      10.262,
+      0.31
      ]
     },
     {
@@ -568,8 +595,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.335,
-      0.056
+      3.238,
+      0.054
      ]
     },
     {
@@ -577,8 +604,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.813,
-      0.115
+      11.502,
+      0.108
      ]
     },
     {
@@ -586,8 +613,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      16.796,
-      0.403
+      18.021,
+      0.364
      ]
     },
     {
@@ -600,8 +627,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      193.292,
-      0.217
+      198.48,
+      0.139
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      4.678,
+      0.107
      ]
     },
     {
@@ -730,8 +766,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      10.914,
-      0.12
+      11.598,
+      0.143
      ]
     },
     {
@@ -739,8 +775,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      10.308,
-      0.154
+      9.791,
+      0.215
      ]
     },
     {
@@ -748,8 +784,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.255,
-      0.046
+      3.345,
+      0.047
      ]
     },
     {
@@ -757,8 +793,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.217,
-      0.142
+      11.9,
+      0.099
      ]
     },
     {
@@ -766,8 +802,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      17.025,
-      0.415
+      16.69,
+      0.416
      ]
     },
     {
@@ -780,8 +816,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      198.176,
-      0.169
+      194.636,
+      0.165
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      4.235,
+      0.109
      ]
     },
     {
@@ -910,8 +955,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      10.669,
-      0.122
+      11.036,
+      0.116
      ]
     },
     {
@@ -919,8 +964,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      9.793,
-      0.182
+      9.767,
+      0.183
      ]
     },
     {
@@ -928,8 +973,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.182,
-      0.055
+      3.183,
+      0.065
      ]
     },
     {
@@ -937,8 +982,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.471,
-      0.093
+      11.049,
+      0.097
      ]
     },
     {
@@ -946,8 +991,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      16.948,
-      0.394
+      17.684,
+      0.418
      ]
     },
     {
@@ -960,8 +1005,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      194.978,
-      0.172
+      192.28,
+      0.174
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      5.416,
+      0.122
      ]
     },
     {
@@ -1090,8 +1144,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      10.337,
-      0.12
+      10.066,
+      0.131
      ]
     },
     {
@@ -1099,8 +1153,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      9.605,
-      0.179
+      9.855,
+      0.196
      ]
     },
     {
@@ -1108,8 +1162,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.433,
-      0.064
+      3.102,
+      0.051
      ]
     },
     {
@@ -1117,8 +1171,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      10.656,
-      0.142
+      11.637,
+      0.105
      ]
     },
     {
@@ -1126,8 +1180,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      16.947,
-      0.443
+      17.768,
+      0.44
      ]
     },
     {
@@ -1140,8 +1194,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      191.264,
-      0.142
+      186.659,
+      0.167
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      4.022,
+      0.116
      ]
     },
     {
@@ -1270,8 +1333,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      10.554,
-      0.121
+      11.098,
+      0.131
      ]
     },
     {
@@ -1279,8 +1342,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      10.004,
-      0.206
+      9.883,
+      0.198
      ]
     },
     {
@@ -1288,8 +1351,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.278,
-      0.061
+      3.457,
+      0.058
      ]
     },
     {
@@ -1297,8 +1360,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.153,
-      0.093
+      11.397,
+      0.097
      ]
     },
     {
@@ -1306,8 +1369,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      16.926,
-      0.435
+      17.046,
+      0.433
      ]
     },
     {
@@ -1320,8 +1383,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      164.47,
-      0.172
+      174.192,
+      0.175
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      4.042,
+      0.104
      ]
     },
     {
@@ -1450,8 +1522,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      10.375,
-      0.117
+      10.429,
+      0.124
      ]
     },
     {
@@ -1459,8 +1531,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      9.584,
-      0.187
+      9.99,
+      0.2
      ]
     },
     {
@@ -1468,8 +1540,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.35,
-      0.045
+      4.286,
+      0.059
      ]
     },
     {
@@ -1477,8 +1549,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      10.137,
-      0.099
+      10.201,
+      0.103
      ]
     },
     {
@@ -1486,7 +1558,7 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      15.609,
+      16.696,
       0.418
      ]
     },
@@ -1500,8 +1572,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      93.835,
-      0.145
+      82.433,
+      0.143
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      2.486,
+      0.108
      ]
     },
     {
@@ -1629,8 +1710,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      10.189,
-      0.128
+      9.915,
+      0.131
      ]
     },
     {
@@ -1638,8 +1719,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      9.501,
-      0.183
+      9.532,
+      0.16
      ]
     },
     {
@@ -1647,8 +1728,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.963,
-      0.067
+      4.662,
+      0.072
      ]
     },
     {
@@ -1656,8 +1737,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.418,
-      0.113
+      12.113,
+      0.128
      ]
     },
     {
@@ -1665,8 +1746,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      17.73,
-      0.416
+      17.026,
+      0.394
      ]
     },
     {
@@ -1679,8 +1760,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      186.515,
-      0.18
+      188.955,
+      0.181
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      4.106,
+      0.111
      ]
     },
     {
@@ -1809,8 +1899,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      12.001,
-      0.146
+      11.857,
+      0.16
      ]
     },
     {
@@ -1818,8 +1908,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.267,
-      0.176
+      10.665,
+      0.186
      ]
     },
     {
@@ -1827,8 +1917,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      2.473,
-      0.053
+      3.106,
+      0.057
      ]
     },
     {
@@ -1836,8 +1926,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      12.906,
-      0.103
+      12.919,
+      0.104
      ]
     },
     {
@@ -1845,8 +1935,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      18.724,
-      0.409
+      18.36,
+      0.416
      ]
     },
     {
@@ -1859,8 +1949,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      183.119,
-      0.169
+      187.324,
+      0.165
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      4.086,
+      0.109
      ]
     },
     {
@@ -1993,8 +2092,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      11.356,
-      0.14
+      10.989,
+      0.134
      ]
     },
     {
@@ -2002,8 +2101,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      10.579,
-      0.194
+      10.353,
+      0.197
      ]
     },
     {
@@ -2011,8 +2110,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.324,
-      0.063
+      3.261,
+      0.052
      ]
     },
     {
@@ -2020,8 +2119,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      11.802,
-      0.1
+      12.106,
+      0.096
      ]
     },
     {
@@ -2029,8 +2128,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      17.073,
-      0.42
+      17.478,
+      0.405
      ]
     },
     {
@@ -2043,8 +2142,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      178.176,
-      0.171
+      250.779,
+      0.168
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      3.554,
+      0.124
      ]
     },
     {
@@ -2177,8 +2285,8 @@
      "nodes": 4,
      "rule": "seq-scan-filter",
      "ms": [
-      9.707,
-      0.174
+      9.957,
+      0.164
      ]
     },
     {
@@ -2186,8 +2294,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      6.956,
-      0.195
+      7.328,
+      0.181
      ]
     },
     {
@@ -2195,8 +2303,8 @@
      "nodes": 1,
      "rule": "seq-scan-filter",
      "ms": [
-      3.957,
-      0.053
+      5.223,
+      0.054
      ]
     },
     {
@@ -2204,8 +2312,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      8.202,
-      0.096
+      7.767,
+      0.097
      ]
     },
     {
@@ -2213,8 +2321,8 @@
      "nodes": 2,
      "rule": "seq-scan-filter",
      "ms": [
-      12.948,
-      0.412
+      12.805,
+      0.418
      ]
     },
     {
@@ -2227,8 +2335,17 @@
      "nodes": 4,
      "rule": "nested-seq-scan",
      "ms": [
-      146.995,
-      0.174
+      137.261,
+      0.166
+     ]
+    },
+    {
+     "name": "join reads a whole table",
+     "nodes": 6,
+     "rule": "join-reads-table",
+     "ms": [
+      3.959,
+      0.122
      ]
     },
     {

@@ -134,10 +134,28 @@ fn constant(s: &str) -> bool {
             out.push(c);
         }
     }
-    let mut words = out.split(|c: char| !(c.is_alphanumeric() || matches!(c, '_' | '.' | ':'))).peekable();
+    let mut words = out
+        .split(|c: char| !(c.is_alphanumeric() || matches!(c, '_' | '.' | ':')))
+        .peekable();
     const FINE: [&str; 18] = [
-        "ANY", "ARRAY", "now", "true", "false", "NULL", "timestamp", "date", "interval", "with", "without", "time", "zone",
-        "CURRENT_TIMESTAMP", "CURRENT_DATE", "varying", "precision", "statement_timestamp",
+        "ANY",
+        "ARRAY",
+        "now",
+        "true",
+        "false",
+        "NULL",
+        "timestamp",
+        "date",
+        "interval",
+        "with",
+        "without",
+        "time",
+        "zone",
+        "CURRENT_TIMESTAMP",
+        "CURRENT_DATE",
+        "varying",
+        "precision",
+        "statement_timestamp",
     ];
     words.all(|w| {
         w.is_empty()
@@ -159,8 +177,15 @@ pub(crate) fn terms(filter: &str) -> Option<Vec<Term>> {
         if find_top(t, " OR ").is_some() {
             return None;
         }
-        let Some((at, pat, op)) = OPS.iter().find_map(|(p, op)| find_top(t, p).map(|i| (i, *p, *op))) else { continue };
-        let (Some(col), rhs) = (column(&t[..at]), &t[at + pat.len()..]) else { continue };
+        let Some((at, pat, op)) = OPS
+            .iter()
+            .find_map(|(p, op)| find_top(t, p).map(|i| (i, *p, *op)))
+        else {
+            continue;
+        };
+        let (Some(col), rhs) = (column(&t[..at]), &t[at + pat.len()..]) else {
+            continue;
+        };
         if !constant(rhs) {
             continue;
         }
@@ -182,8 +207,13 @@ pub(crate) fn join_column(cond: &str, names: &[&str]) -> Option<String> {
         let at = find_top(t, " = ")?;
         [&t[..at], &t[at + 3..]].into_iter().find_map(|side| {
             let bare = strip_parens(side);
-            let owner = bare.split_once('.').map(|(o, _)| o.trim_matches(['(', '"']));
-            owner.is_some_and(|o| names.contains(&o)).then(|| column(side)).flatten()
+            let owner = bare
+                .split_once('.')
+                .map(|(o, _)| o.trim_matches(['(', '"']));
+            owner
+                .is_some_and(|o| names.contains(&o))
+                .then(|| column(side))
+                .flatten()
         })
     })
 }
@@ -193,7 +223,11 @@ mod tests {
     use super::*;
 
     fn t(s: &str) -> Vec<(String, Op)> {
-        terms(s).unwrap().into_iter().map(|t| (t.col, t.op)).collect()
+        terms(s)
+            .unwrap()
+            .into_iter()
+            .map(|t| (t.col, t.op))
+            .collect()
     }
 
     #[test]
@@ -202,13 +236,22 @@ mod tests {
             t("(((status)::text = 'paid'::text) AND (created_at > (now() - '7 days'::interval)))"),
             [("status".into(), Op::Eq), ("created_at".into(), Op::Range)]
         );
-        assert_eq!(t("((o.status)::text = ANY ('{paid,\"x AND y\"}'::text[]))"), [("status".into(), Op::Any)]);
-        assert_eq!(t("(lower((email)::text) = 'a@b.c'::text)"), [("lower(email)".into(), Op::Eq)]);
+        assert_eq!(
+            t("((o.status)::text = ANY ('{paid,\"x AND y\"}'::text[]))"),
+            [("status".into(), Op::Any)]
+        );
+        assert_eq!(
+            t("(lower((email)::text) = 'a@b.c'::text)"),
+            [("lower(email)".into(), Op::Eq)]
+        );
         assert_eq!(t("(name ~~ 'foo%'::text)"), [("name".into(), Op::Prefix)]);
         assert_eq!(t("(name ~~ '%foo'::text)"), [("name".into(), Op::Contains)]);
         assert_eq!(t("(\"userId\" = 42)"), [("\"userId\"".into(), Op::Eq)]);
         assert_eq!(t("(user_id = $1)"), [("user_id".into(), Op::Eq)]);
-        assert_eq!(t("(created_at < '2026-01-01 00:00:00+00'::timestamp with time zone)"), [("created_at".into(), Op::Range)]);
+        assert_eq!(
+            t("(created_at < '2026-01-01 00:00:00+00'::timestamp with time zone)"),
+            [("created_at".into(), Op::Range)]
+        );
     }
 
     #[test]
@@ -221,14 +264,33 @@ mod tests {
 
     #[test]
     fn picks_the_inner_side_of_a_join() {
-        assert_eq!(join_column("(o.customer_id = c.id)", &["o"]), Some("customer_id".into()));
-        assert_eq!(join_column("(o.customer_id = c.id)", &["c"]), Some("id".into()));
+        assert_eq!(
+            join_column("(o.customer_id = c.id)", &["o"]),
+            Some("customer_id".into())
+        );
+        assert_eq!(
+            join_column("(o.customer_id = c.id)", &["c"]),
+            Some("id".into())
+        );
         assert_eq!(join_column("(o.customer_id = c.id)", &["x"]), None);
     }
 
     #[test]
     fn survives_junk() {
-        for s in ["", "(", ")", "((", "'", "(a = ", "é = 'ü'", "a.b.c = 1", "\"", "() = ()", " = ", "(x)::"] {
+        for s in [
+            "",
+            "(",
+            ")",
+            "((",
+            "'",
+            "(a = ",
+            "é = 'ü'",
+            "a.b.c = 1",
+            "\"",
+            "() = ()",
+            " = ",
+            "(x)::",
+        ] {
             let _ = terms(s);
             let _ = join_column(s, &["a"]);
         }

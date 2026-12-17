@@ -2,7 +2,11 @@
 
 use serde_json::Value;
 
-use crate::{bare, err, text::{result_refs, subplan_name}, Node, ParseError, Plan, Trigger, MAX_DEPTH};
+use crate::{
+    bare, err,
+    text::{result_refs, subplan_name},
+    Node, ParseError, Plan, Trigger, MAX_DEPTH,
+};
 
 pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
     let s = unwrap_psql(input);
@@ -10,14 +14,18 @@ pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
     let mut stream = serde_json::Deserializer::from_str(&s[from..]).into_iter::<Value>();
     let v = match stream.next() {
         Some(Ok(v)) => v,
-        Some(Err(e)) if e.is_eof() => return err("The JSON plan is cut off. Copy all of it, including the last bracket."),
+        Some(Err(e)) if e.is_eof() => {
+            return err("The JSON plan is cut off. Copy all of it, including the last bracket.")
+        }
         _ => return err("That looks like a JSON plan, but the JSON doesn't parse."),
     };
     let top = match &v {
         Value::Array(a) => a.first().unwrap_or(&Value::Null),
         other => other,
     };
-    let Some(root) = top.get("Plan") else { return err("The JSON has no \"Plan\" key.") };
+    let Some(root) = top.get("Plan") else {
+        return err("The JSON has no \"Plan\" key.");
+    };
 
     let mut plan = Plan {
         format: "json",
@@ -33,7 +41,11 @@ pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
                 (None, Some(n)) => n,
                 _ => continue,
             };
-            plan.triggers.push(Trigger { name, ms: f(t, "Time").unwrap_or(0.0), calls: f(t, "Calls").unwrap_or(0.0) });
+            plan.triggers.push(Trigger {
+                name,
+                ms: f(t, "Time").unwrap_or(0.0),
+                calls: f(t, "Calls").unwrap_or(0.0),
+            });
         }
     }
     walk(root, None, 0, &mut plan)?;
@@ -42,11 +54,18 @@ pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
 
 /// psql prints multi-line values with a trailing `+` on each line.
 fn unwrap_psql(input: &str) -> String {
-    let plus = input.lines().filter(|l| l.trim_end().ends_with('+')).count();
+    let plus = input
+        .lines()
+        .filter(|l| l.trim_end().ends_with('+'))
+        .count();
     if plus < 3 {
         return input.to_string();
     }
-    input.lines().map(|l| l.trim_end().trim_end_matches('+')).collect::<Vec<_>>().join("\n")
+    input
+        .lines()
+        .map(|l| l.trim_end().trim_end_matches('+'))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn f(v: &Value, k: &str) -> Option<f64> {
@@ -75,7 +94,11 @@ fn label(v: &Value) -> String {
             }
         }
         "SetOp" => {
-            let base = if st(v, "Strategy").as_deref() == Some("Hashed") { "HashSetOp" } else { "SetOp" };
+            let base = if st(v, "Strategy").as_deref() == Some("Hashed") {
+                "HashSetOp"
+            } else {
+                "SetOp"
+            };
             match st(v, "Command") {
                 Some(c) => format!("{base} {c}"),
                 None => base.into(),
@@ -120,7 +143,14 @@ fn walk(v: &Value, parent: Option<usize>, depth: usize, plan: &mut Plan) -> Resu
     let loops = f(v, "Actual Loops");
     let never = loops == Some(0.0);
     let name = label(v);
-    let relation = ["Relation Name", "CTE Name", "Function Name", "Tuplestore Name"].iter().find_map(|k| st(v, k));
+    let relation = [
+        "Relation Name",
+        "CTE Name",
+        "Function Name",
+        "Tuplestore Name",
+    ]
+    .iter()
+    .find_map(|k| st(v, k));
     let alias = st(v, "Alias");
     // Text prints `Subquery Scan on x` and `Values Scan on "*VALUES*"` from the alias alone.
     let (relation, alias) = match (relation, alias) {
@@ -130,7 +160,11 @@ fn walk(v: &Value, parent: Option<usize>, depth: usize, plan: &mut Plan) -> Resu
         (None, None) => (None, None),
     };
     let space_disk = st(v, "Sort Space Type").as_deref() == Some("Disk");
-    let mut disk = if space_disk { f(v, "Sort Space Used") } else { None };
+    let mut disk = if space_disk {
+        f(v, "Sort Space Used")
+    } else {
+        None
+    };
     let mut method = st(v, "Sort Method");
     if let Some(Value::Array(ws)) = v.get("Workers") {
         for w in ws {
@@ -155,18 +189,28 @@ fn walk(v: &Value, parent: Option<usize>, depth: usize, plan: &mut Plan) -> Resu
         startup_cost: f(v, "Startup Cost"),
         total_cost: f(v, "Total Cost"),
         plan_rows: f(v, "Plan Rows"),
-        actual_ms: if never { None } else { f(v, "Actual Total Time") },
+        actual_ms: if never {
+            None
+        } else {
+            f(v, "Actual Total Time")
+        },
         actual_rows: if never { None } else { f(v, "Actual Rows") },
         loops: if never { None } else { loops },
         never_executed: never,
         filter: st(v, "Filter"),
-        index_cond: st(v, "Index Cond").or_else(|| st(v, "Recheck Cond")).or_else(|| st(v, "TID Cond")),
+        index_cond: st(v, "Index Cond")
+            .or_else(|| st(v, "Recheck Cond"))
+            .or_else(|| st(v, "TID Cond")),
         join_cond: st(v, "Hash Cond").or_else(|| st(v, "Merge Cond")),
         join_filter: st(v, "Join Filter"),
         sort_key: v
             .get("Sort Key")
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect()
+            })
             .unwrap_or_default(),
         sort_method: method,
         sort_disk_kb: disk,

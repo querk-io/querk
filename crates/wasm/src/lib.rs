@@ -14,12 +14,18 @@ pub fn analyze(input: &str) -> Result<String, JsError> {
 
 #[wasm_bindgen]
 pub fn diff(before: &str, after: &str) -> Result<String, JsError> {
-    let (a, b) = (js(querk_core::parse(before))?, js(querk_core::parse(after))?);
+    let (a, b) = (
+        js(querk_core::parse(before))?,
+        js(querk_core::parse(after))?,
+    );
     js(serde_json::to_string(&querk_core::diff(&a, &b, 1.5)))
 }
 
 /// "plan_text", "plan_json", "log", "sql" or "empty".
 #[wasm_bindgen]
 pub fn classify(input: &str) -> String {
-    js(serde_json::to_value(querk_core::classify(input))).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default()
+    js(serde_json::to_value(querk_core::classify(input)))
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_string))
+        .unwrap_or_default()
 }

@@ -20,8 +20,16 @@ fn split(raw: &str) -> Line<'_> {
     let indent = raw.len() - raw.trim_start().len();
     let body = raw.trim();
     match body.strip_prefix("->") {
-        Some(rest) => Line { indent, body: rest.trim_start(), arrow: true },
-        None => Line { indent, body, arrow: false },
+        Some(rest) => Line {
+            indent,
+            body: rest.trim_start(),
+            arrow: true,
+        },
+        None => Line {
+            indent,
+            body,
+            arrow: false,
+        },
     }
 }
 
@@ -49,20 +57,28 @@ pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
         .position(|l| is_node(l.trim()) && !l.trim().starts_with("->"))
         .or_else(|| {
             // COSTS OFF: the root is the line right above the first detail or arrow.
-            lines.iter().position(|l| l.trim_start().starts_with("->")).map(|a| {
-                (0..a)
-                    .rev()
-                    .take_while(|i| {
-                        let t = lines[*i].trim();
-                        !t.is_empty() && !t.starts_with("---") && t != "QUERY PLAN"
-                    })
-                    .last()
-                    .unwrap_or(a)
-            })
+            lines
+                .iter()
+                .position(|l| l.trim_start().starts_with("->"))
+                .map(|a| {
+                    (0..a)
+                        .rev()
+                        .take_while(|i| {
+                            let t = lines[*i].trim();
+                            !t.is_empty() && !t.starts_with("---") && t != "QUERY PLAN"
+                        })
+                        .last()
+                        .unwrap_or(a)
+                })
         });
-    let Some(start) = start else { return err("Couldn't find the top line of the plan.") };
+    let Some(start) = start else {
+        return err("Couldn't find the top line of the plan.");
+    };
 
-    let mut plan = Plan { format: "text", ..Plan::default() };
+    let mut plan = Plan {
+        format: "text",
+        ..Plan::default()
+    };
     // (indent, node id) of the open path.
     let mut open: Vec<(usize, usize)> = Vec::new();
     // "CTE x" / "SubPlan 1" headers waiting for their first node.
@@ -84,7 +100,9 @@ pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
                 continue;
             }
             // A subplan hangs off whatever its header line is printed under.
-            let at = header.as_ref().map_or(l.indent, |(h, _)| (*h).min(l.indent));
+            let at = header
+                .as_ref()
+                .map_or(l.indent, |(h, _)| (*h).min(l.indent));
             while open.last().is_some_and(|(ind, _)| *ind >= at) {
                 open.pop();
             }
@@ -122,20 +140,33 @@ pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
         let (key, val) = match l.body.split_once(':') {
             Some((k, v)) => (k.trim(), v.trim()),
             None => {
-                if ["CTE ", "InitPlan", "SubPlan"].iter().any(|k| l.body.starts_with(k)) {
+                if ["CTE ", "InitPlan", "SubPlan"]
+                    .iter()
+                    .any(|k| l.body.starts_with(k))
+                {
                     header = Some((l.indent, l.body.to_string()));
                 }
                 continue;
             }
         };
         match key {
-            "Planning Time" | "Planning time" => { plan.planning_ms = num(val); continue }
-            "Execution Time" | "Execution time" | "Total runtime" => { plan.execution_ms = num(val); continue }
+            "Planning Time" | "Planning time" => {
+                plan.planning_ms = num(val);
+                continue;
+            }
+            "Execution Time" | "Execution time" | "Total runtime" => {
+                plan.execution_ms = num(val);
+                continue;
+            }
             _ => {}
         }
         if let Some(name) = key.strip_prefix("Trigger ") {
             if let (Some(ms), Some(calls)) = (after(val, "time="), after(val, "calls=")) {
-                plan.triggers.push(Trigger { name: name.to_string(), ms, calls });
+                plan.triggers.push(Trigger {
+                    name: name.to_string(),
+                    ms,
+                    calls,
+                });
             }
             continue;
         }
@@ -148,7 +179,13 @@ pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
             continue;
         }
         // Details belong to the innermost open node that is less indented.
-        let Some((_, id)) = open.iter().rev().find(|(ind, _)| *ind < l.indent || *ind == 0) else { continue };
+        let Some((_, id)) = open
+            .iter()
+            .rev()
+            .find(|(ind, _)| *ind < l.indent || *ind == 0)
+        else {
+            continue;
+        };
         // Per-worker lines repeat sort and buffer numbers; the node line has the total.
         if key.starts_with("Worker ") {
             in_workers = Some(l.indent);
@@ -182,14 +219,21 @@ pub(crate) fn result_refs(header: &str) -> Vec<String> {
         return Vec::new();
     }
     match header.split_once("(returns ") {
-        Some((_, r)) => r.trim_end_matches(')').split(',').map(|x| x.trim().to_string()).filter(|x| x.len() > 1).collect(),
+        Some((_, r)) => r
+            .trim_end_matches(')')
+            .split(',')
+            .map(|x| x.trim().to_string())
+            .filter(|x| x.len() > 1)
+            .collect(),
         None => vec![format!("({})", header.trim())],
     }
 }
 
 fn num(s: &str) -> Option<f64> {
     let s = s.trim_start();
-    let end = s.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | 'e' | 'E' | '+'))).unwrap_or(s.len());
+    let end = s
+        .find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | 'e' | 'E' | '+')))
+        .unwrap_or(s.len());
     s[..end].parse().ok()
 }
 
@@ -243,7 +287,11 @@ fn detail(n: &mut Node, key: &str, val: &str, worker: bool) {
 
 fn node(body: &str) -> Node {
     let mut n = Node::default();
-    let cut = ["(cost=", "(actual ", "(never executed)"].iter().filter_map(|k| body.find(k)).min().unwrap_or(body.len());
+    let cut = ["(cost=", "(actual ", "(never executed)"]
+        .iter()
+        .filter_map(|k| body.find(k))
+        .min()
+        .unwrap_or(body.len());
     let name = body[..cut].trim();
     let tail = &body[cut..];
     if let Some(i) = tail.find("(cost=") {

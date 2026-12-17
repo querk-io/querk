@@ -61,7 +61,9 @@ impl Args {
                     None => (f.to_string(), None),
                 };
                 if valued.contains(&name.as_str()) {
-                    let v = inline.or_else(|| it.next()).ok_or(format!("--{name} needs a value"))?;
+                    let v = inline
+                        .or_else(|| it.next())
+                        .ok_or(format!("--{name} needs a value"))?;
                     flags.push((name, Some(v)));
                 } else if known.contains(&name.as_str()) {
                     flags.push((name, None));
@@ -78,7 +80,10 @@ impl Args {
         self.flags.iter().any(|(f, _)| f == n)
     }
     pub fn get(&self, n: &str) -> Option<&str> {
-        self.flags.iter().find(|(f, _)| f == n).and_then(|(_, v)| v.as_deref())
+        self.flags
+            .iter()
+            .find(|(f, _)| f == n)
+            .and_then(|(_, v)| v.as_deref())
     }
 }
 
@@ -90,22 +95,33 @@ pub fn read_input(path: Option<&str>) -> Res<String> {
             if std::io::stdin().is_terminal() {
                 eprintln!("Paste the plan, then press Ctrl-D.");
             }
-            std::io::stdin().take(cap).read_to_end(&mut bytes).map_err(|e| format!("Can't read standard input: {e}"))?;
+            std::io::stdin()
+                .take(cap)
+                .read_to_end(&mut bytes)
+                .map_err(|e| format!("Can't read standard input: {e}"))?;
         }
         Some(p) => {
             let f = std::fs::File::open(p).map_err(|e| format!("Can't open {p}: {e}"))?;
-            f.take(cap).read_to_end(&mut bytes).map_err(|e| format!("Can't read {p}: {e}"))?;
+            f.take(cap)
+                .read_to_end(&mut bytes)
+                .map_err(|e| format!("Can't read {p}: {e}"))?;
         }
     }
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 fn run(mut argv: Vec<String>) -> Res<u8> {
-    let cmd = if argv.is_empty() { "help".into() } else { argv.remove(0) };
+    let asks_help = argv.iter().any(|a| a == "--help" || a == "-h");
+    let cmd = if argv.is_empty() || asks_help {
+        "help".into()
+    } else {
+        argv.remove(0)
+    };
     match cmd.as_str() {
         "plan" => {
             let a = Args::parse(argv, &["json"], &[])?;
-            let r = querk_core::analyze(&read_input(a.rest.first().map(String::as_str))?).map_err(|e| e.0)?;
+            let r = querk_core::analyze(&read_input(a.rest.first().map(String::as_str))?)
+                .map_err(|e| e.0)?;
             if a.has("json") {
                 println!("{}", serde_json::to_string(&r).map_err(|e| e.to_string())?);
             } else {
@@ -115,8 +131,11 @@ fn run(mut argv: Vec<String>) -> Res<u8> {
         }
         "diff" => {
             let a = Args::parse(argv, &["json"], &["max-ratio"])?;
-            let [old, new] = a.rest.as_slice() else { return Err("Usage: querk diff OLD NEW".into()) };
-            let p = |f: &str| querk_core::parse(&read_input(Some(f))?).map_err(|e| format!("{f}: {e}"));
+            let [old, new] = a.rest.as_slice() else {
+                return Err("Usage: querk diff OLD NEW".into());
+            };
+            let p =
+                |f: &str| querk_core::parse(&read_input(Some(f))?).map_err(|e| format!("{f}: {e}"));
             let d = querk_core::diff(&p(old)?, &p(new)?, check::ratio(&a)?);
             if a.has("json") {
                 println!("{}", serde_json::to_string(&d).map_err(|e| e.to_string())?);
@@ -145,7 +164,9 @@ fn run(mut argv: Vec<String>) -> Res<u8> {
         }
         "push" => {
             let a = Args::parse(argv, &["json"], &[])?;
-            let Some(name) = a.rest.first() else { return Err("Usage: querk push NAME [FILE]".into()) };
+            let Some(name) = a.rest.first() else {
+                return Err("Usage: querk push NAME [FILE]".into());
+            };
             let v = api::push(name, &read_input(a.rest.get(1).map(String::as_str))?)?;
             if a.has("json") {
                 println!("{v}");

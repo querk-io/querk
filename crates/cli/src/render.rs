@@ -10,7 +10,11 @@ pub fn color() -> bool {
 }
 
 fn paint(on: bool, code: &str, s: &str) -> String {
-    if on { format!("\x1b[{code}m{s}\x1b[0m") } else { s.to_string() }
+    if on {
+        format!("\x1b[{code}m{s}\x1b[0m")
+    } else {
+        s.to_string()
+    }
 }
 
 pub fn ms(v: f64) -> String {
@@ -31,7 +35,11 @@ fn rows(v: f64) -> String {
 }
 
 pub fn node_name(n: &Node) -> String {
-    let mut s = n.subplan.as_ref().map(|p| format!("{p}: ")).unwrap_or_default();
+    let mut s = n
+        .subplan
+        .as_ref()
+        .map(|p| format!("{p}: "))
+        .unwrap_or_default();
     s.push_str(&n.label);
     if let Some(i) = &n.index {
         let _ = write!(s, " using {i}");
@@ -57,11 +65,25 @@ pub fn report(r: &Report, on: bool) -> String {
     let hot = p.hottest();
     match p.run_ms() {
         Some(t) if p.analyzed => {
-            let _ = writeln!(o, "{} total. {} is {:.0}% of it.\n", ms(t), node_name(hot), hot.share * 100.0);
+            let _ = writeln!(
+                o,
+                "{} total. {} is {:.0}% of it.\n",
+                ms(t),
+                node_name(hot),
+                hot.share * 100.0
+            );
         }
-        _ if p.nodes[0].total_cost.is_none() => o.push_str("This plan has no costs or timings, so only its shape can be read.\n\n"),
+        _ if p.nodes[0].total_cost.is_none() => {
+            o.push_str("This plan has no costs or timings, so only its shape can be read.\n\n")
+        }
         _ => {
-            let _ = writeln!(o, "Estimated cost {:.0}. {} is {:.0}% of it.\n", p.total_cost(), node_name(hot), hot.share * 100.0);
+            let _ = writeln!(
+                o,
+                "Estimated cost {:.0}. {} is {:.0}% of it.\n",
+                p.total_cost(),
+                node_name(hot),
+                hot.share * 100.0
+            );
         }
     }
     for n in &p.nodes {
@@ -75,9 +97,18 @@ pub fn report(r: &Report, on: bool) -> String {
             _ if n.never_executed => "never ran".into(),
             (Some(t), Some(r)) => format!("{}, {}", ms(t), rows(r)),
             (None, Some(r)) => rows(r),
-            _ => n.plan_rows.map(|r| format!("~{}", rows(r))).unwrap_or_default(),
+            _ => n
+                .plan_rows
+                .map(|r| format!("~{}", rows(r)))
+                .unwrap_or_default(),
         };
-        let _ = writeln!(o, "{pct}  {}{}  {}", "  ".repeat(n.depth), node_name(n), paint(on, "2", &size));
+        let _ = writeln!(
+            o,
+            "{pct}  {}{}  {}",
+            "  ".repeat(n.depth),
+            node_name(n),
+            paint(on, "2", &size)
+        );
     }
     if r.findings.is_empty() {
         let _ = writeln!(o, "\nNothing in this plan stands out.");
@@ -95,7 +126,12 @@ fn finding(f: &Finding, on: bool) -> String {
         Severity::Medium => "1;36",
         _ => "1",
     };
-    let mut o = format!("{}  {}\n{}\n", paint(on, code, word(f.severity)), paint(on, "1", &f.title), wrap(&f.detail, 80));
+    let mut o = format!(
+        "{}  {}\n{}\n",
+        paint(on, code, word(f.severity)),
+        paint(on, "1", &f.title),
+        wrap(&f.detail, 80)
+    );
     if let Some(s) = &f.fix {
         let _ = writeln!(o, "{}", indent(s));
     }
@@ -106,7 +142,10 @@ fn finding(f: &Finding, on: bool) -> String {
 }
 
 fn indent(s: &str) -> String {
-    s.lines().map(|l| format!("    {l}")).collect::<Vec<_>>().join("\n")
+    s.lines()
+        .map(|l| format!("    {l}"))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn wrap(s: &str, width: usize) -> String {
@@ -144,13 +183,24 @@ pub fn diff(d: &Diff, on: bool) -> String {
     };
     let mut o = match d.ms {
         Some((a, b)) => format!("{head}: {} before, {} after\n", ms(a), ms(b)),
-        None => format!("{head}: planner cost {:.0} before, {:.0} after\n", d.cost.0, d.cost.1),
+        None => format!(
+            "{head}: planner cost {:.0} before, {:.0} after\n",
+            d.cost.0, d.cost.1
+        ),
     };
     for c in &d.changes {
         let _ = writeln!(o, "  {} {}", if c.worse { "-" } else { "+" }, c.text);
     }
     if d.changes.is_empty() {
-        let _ = writeln!(o, "  {}", if d.same_shape { "Same plan shape." } else { "The shape changed, with no clear win or loss." });
+        let _ = writeln!(
+            o,
+            "  {}",
+            if d.same_shape {
+                "Same plan shape."
+            } else {
+                "The shape changed, with no clear win or loss."
+            }
+        );
     }
     o
 }
