@@ -16,6 +16,9 @@ use serde::Serialize;
 pub const MAX_INPUT: usize = 4 * 1024 * 1024;
 /// Deepest plan the engine will follow. Real plans stay well under 100.
 pub const MAX_DEPTH: usize = 400;
+/// Most steps in one plan. The largest real ones, over hundreds of partitions, stay under it.
+pub const MAX_NODES: usize = 5000;
+const TOO_MANY: &str = "That plan has over 5,000 steps, which is more than Querk reads.";
 
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct Node {
@@ -172,8 +175,40 @@ pub fn parse(input: &str) -> Result<Plan, ParseError> {
     if plan.nodes.is_empty() {
         return err("No plan nodes found in that input.");
     }
+    for n in &mut plan.nodes {
+        tidy(n);
+    }
+    for t in &mut plan.triggers {
+        printable(&mut t.name);
+    }
     derive(&mut plan);
     Ok(plan)
+}
+
+/// Plans come from strangers and end up in terminals, so no escape codes.
+fn printable(s: &mut String) {
+    if s.contains(char::is_control) {
+        *s = s.replace(char::is_control, " ");
+    }
+}
+
+fn tidy(n: &mut Node) {
+    printable(&mut n.label);
+    n.sort_key.iter_mut().for_each(printable);
+    [
+        &mut n.subplan,
+        &mut n.relation,
+        &mut n.alias,
+        &mut n.index,
+        &mut n.filter,
+        &mut n.index_cond,
+        &mut n.join_cond,
+        &mut n.join_filter,
+        &mut n.sort_method,
+    ]
+    .into_iter()
+    .flatten()
+    .for_each(printable);
 }
 
 /// Parse and check a plan.
@@ -205,7 +240,6 @@ impl Plan {
         let spends = x.total_ms.unwrap_or(0.0);
         self.nodes
             .iter()
-            .filter(|n| n.id != x.id && !self.ancestors(n.id).any(|a| a.id == x.id))
             .filter(|n| n.total_ms.unwrap_or(0.0) >= spends * 0.95)
             .find(|n| {
                 [&n.filter, &n.index_cond, &n.join_cond, &n.join_filter]
@@ -218,6 +252,9 @@ impl Plan {
                             })
                         })
                     })
+                    // Last, because it walks the tree.
+                    && n.id != x.id
+                    && !self.ancestors(n.id).any(|a| a.id == x.id)
             })
             .map(|n| n.id)
     }

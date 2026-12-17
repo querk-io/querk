@@ -155,7 +155,10 @@ fn run(mut argv: Vec<String>) -> Res<u8> {
             if a.has("json") {
                 println!("{v}");
             } else {
-                println!("{}\n", v["review_md"].as_str().unwrap_or_default().trim());
+                println!(
+                    "{}\n",
+                    render::plain(v["review_md"].as_str().unwrap_or_default().trim())
+                );
                 if let Some(u) = v["review_url"].as_str() {
                     println!("{u}");
                 }
@@ -171,7 +174,7 @@ fn run(mut argv: Vec<String>) -> Res<u8> {
             if a.has("json") {
                 println!("{v}");
             } else {
-                println!("{}", api::push_line(name, &v));
+                println!("{}", render::plain(&api::push_line(name, &v)));
             }
             Ok((v["verdict"] == "worse") as u8)
         }
@@ -193,7 +196,7 @@ fn main() -> ExitCode {
     match run(std::env::args().skip(1).collect()) {
         Ok(c) => ExitCode::from(c),
         Err(e) => {
-            eprintln!("querk: {e}");
+            eprintln!("querk: {}", render::plain(&e));
             ExitCode::from(2)
         }
     }

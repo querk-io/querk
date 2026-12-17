@@ -1,6 +1,6 @@
 //! Text-format EXPLAIN, including psql's table borders and auto_explain log entries.
 
-use crate::{bare, err, Node, ParseError, Plan, Trigger, MAX_DEPTH};
+use crate::{bare, err, Node, ParseError, Plan, Trigger, MAX_DEPTH, MAX_NODES, TOO_MANY};
 
 pub(crate) fn looks_like_plan(t: &str) -> bool {
     t.lines().any(|l| {
@@ -108,6 +108,9 @@ pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
             }
             if i != start && open.is_empty() {
                 break; // a second plan follows; read only the first
+            }
+            if plan.nodes.len() >= MAX_NODES {
+                return err(TOO_MANY);
             }
             if open.len() > MAX_DEPTH {
                 return err("That plan is nested too deeply to read.");

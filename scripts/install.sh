@@ -5,10 +5,10 @@ set -eu
 VERSION=0.1.0
 BASE=${QUERK_DL:-https://querk.io/dl}
 SUMS='
-37e339b18ce75ce623b88c0a94f8749d6bd72df9b56b6e6b561399bfa40827a3  querk-aarch64-apple-darwin.tar.gz
-4bea408e94b61f4ebaa0c551adcbfa5b8131a1cb6a86e2b637796c40f51f0596  querk-aarch64-unknown-linux-musl.tar.gz
-713785c51c93d26a60314c95e85df75a62542bba48931b04c016a99fdd03e0f0  querk-x86_64-apple-darwin.tar.gz
-70e703ed6ec3b05fe3e25d8db6cf0c0b63a689ef384bab9349ff05d1739c05a8  querk-x86_64-unknown-linux-musl.tar.gz
+29e1df6e35adc4d2404b3b1a9d7492bf0f1948b6789e174364663480852dce91  querk-aarch64-apple-darwin.tar.gz
+fea543d6e23306a45ead8b8d6e9ba81e8435fc4b4c78415015cfb3f28aed18c2  querk-aarch64-unknown-linux-musl.tar.gz
+1fa0fd65fa19ff0e13754e90e8eeade283064c981c0b0c3173ff3736579ea63e  querk-x86_64-apple-darwin.tar.gz
+023c0ac5de0f9e4d01ba1032807ab7f1b6e9c9ffc184dcbf13a7aa355166ac46  querk-x86_64-unknown-linux-musl.tar.gz
 '
 dir=${1:-$HOME/.local/bin}
 case "$(uname -s)" in

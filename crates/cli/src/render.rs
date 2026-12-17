@@ -50,6 +50,11 @@ pub fn node_name(n: &Node) -> String {
     s
 }
 
+/// Text from elsewhere, without the control codes a terminal would act on.
+pub fn plain(s: &str) -> String {
+    s.replace(|c: char| c.is_control() && !matches!(c, '\n' | '\t'), "")
+}
+
 pub fn word(s: Severity) -> &'static str {
     match s {
         Severity::High => "High",

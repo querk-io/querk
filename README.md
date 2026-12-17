@@ -61,7 +61,7 @@ Any MCP client works: the command is `querk`, the argument is `mcp`. `read_plan`
 
 ## What leaves your machine
 
-`plan`, `diff`, `mcp` with its two local tools, and `check` without `--push` make no network calls except to your own database. `review` and `push` send the text you give them to querk.io. `check` runs `EXPLAIN` through `psql`; with `--analyze` it runs each query in a read-only transaction that is rolled back.
+`plan`, `diff`, `mcp` with its two local tools, and `check` without `--push` make no network calls except to your own database. `review` and `push` send the text you give them to querk.io. `check` runs `EXPLAIN` through `psql`; with `--analyze` it runs each query in a read-only transaction that is rolled back. Anyone who can open a pull request can then make it run a `SELECT`, so point it at a throwaway database, or a user that can only read the tables your queries need.
 
 ## Tested on
 

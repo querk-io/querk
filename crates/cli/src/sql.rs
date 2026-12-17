@@ -1,14 +1,18 @@
 //! Guards around handing a .sql file to EXPLAIN.
 
 /// Returns the statement without its trailing semicolon, or why it can't be used.
-/// More than one statement is refused: `EXPLAIN a; b` would run b for real.
+/// More than one statement is refused: `EXPLAIN a; b` would run b for real. This is
+/// for the error message; `check::explain` also has the server refuse a second one.
 pub fn single_statement(src: &str) -> Result<&str, String> {
     let b = src.as_bytes();
-    let (mut i, mut end, mut code) = (0usize, None::<usize>, false);
+    let (mut i, mut end, mut code, mut escapes) = (0usize, None::<usize>, false, false);
     while i < b.len() {
         let rest = &b[i..];
         if rest.starts_with(b"--") {
-            i += rest.iter().position(|c| *c == b'\n').unwrap_or(rest.len());
+            i += rest
+                .iter()
+                .position(|c| matches!(c, b'\n' | b'\r'))
+                .unwrap_or(rest.len());
             continue;
         }
         if rest.starts_with(b"/*") {
@@ -50,10 +54,18 @@ pub fn single_statement(src: &str) -> Result<&str, String> {
                 i += 1;
                 continue;
             }
+            // A name runs on through digits and `$`, so `a$$` opens no quote.
+            // A lone e before a quote makes it an escape string.
+            c if word(c) && !c.is_ascii_digit() => {
+                let len = rest
+                    .iter()
+                    .position(|c| !word(*c) && *c != b'$')
+                    .unwrap_or(rest.len());
+                i += len;
+                escapes = len == 1 && matches!(c, b'e' | b'E') && b.get(i) == Some(&b'\'');
+            }
             q @ (b'\'' | b'"') => {
-                let prefixed =
-                    i > 0 && matches!(b[i - 1], b'e' | b'E') && (i < 2 || !word(b[i - 2]));
-                let escapes = q == b'\'' && prefixed;
+                let escapes = std::mem::take(&mut escapes);
                 let mut j = i + 1;
                 loop {
                     match b.get(j) {
@@ -71,7 +83,7 @@ pub fn single_statement(src: &str) -> Result<&str, String> {
                 }
                 i = j + 1;
             }
-            b'$' if i == 0 || !word(b[i - 1]) => {
+            b'$' => {
                 // $tag$ ... $tag$, but not $1
                 let mut j = i + 1;
                 while j < b.len() && word(b[j]) {
@@ -115,6 +127,11 @@ pub fn single_statement(src: &str) -> Result<&str, String> {
     Ok(body)
 }
 
+/// An `E''` literal, which means the same whatever the server's settings are.
+pub fn literal(s: &str) -> String {
+    format!("E'{}'", s.replace('\\', "\\\\").replace('\'', "''"))
+}
+
 fn word(c: u8) -> bool {
     c.is_ascii_alphanumeric() || c == b'_' || c >= 0x80
 }
@@ -123,7 +140,7 @@ fn first_word(mut s: &str) -> String {
     loop {
         s = s.trim_start();
         if let Some(r) = s.strip_prefix("--") {
-            s = r.split_once('\n').map_or("", |x| x.1);
+            s = r.split_once(['\n', '\r']).map_or("", |x| x.1);
         } else if s.starts_with("/*") {
             let mut depth = 0;
             let mut j = 0;
@@ -173,6 +190,9 @@ mod tests {
             "select E'it\\'s; fine', \"odd;name\" from t where id = $1;",
             "select $f$ a ; b $f$",
             "(select 1) union (select 2)",
+            "select $$a$$$$;'$$ from t",
+            "select a$1, b$$ from t",
+            "select 'x' as e, 'it''s; ok'",
         ] {
             assert!(
                 single_statement(ok).is_ok(),
@@ -181,6 +201,11 @@ mod tests {
             );
         }
         assert_eq!(single_statement("select 1 ; ").unwrap(), "select 1");
+    }
+
+    #[test]
+    fn literals_cannot_be_closed_early() {
+        assert_eq!(literal("a'b\\'; drop"), "E'a''b\\\\''; drop'");
     }
 
     #[test]
@@ -199,6 +224,11 @@ mod tests {
             "select 'a\\'; drop table t; --'",
             "execute x",
             "create table x as select 1",
+            "select 1 as a$$x$ ; commit; drop table victim; --$x$",
+            "select 1 as a$x$ ; commit; drop table victim; --$x$",
+            "select 1 -- note\r; commit; drop table victim; --",
+            "select $$a$$$$'$$; drop table victim; --'",
+            "select 1 as \u{e9}$$; drop table victim; --$$",
         ] {
             assert!(single_statement(bad).is_err(), "{bad}");
         }

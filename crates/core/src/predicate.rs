@@ -18,6 +18,9 @@ pub(crate) struct Term {
     pub op: Op,
 }
 
+/// A condition longer than this is an IN list or an attack. Neither gets an index suggestion.
+const MAX_COND: usize = 20_000;
+
 const OPS: [(&str, Op); 11] = [
     (" = ANY ", Op::Any),
     (" ~~* ", Op::Contains),
@@ -68,7 +71,8 @@ fn find_top(s: &str, pat: &str) -> Option<usize> {
 
 /// Drop one or more pairs of brackets that wrap the whole expression.
 pub(crate) fn strip_parens(mut s: &str) -> &str {
-    loop {
+    // Postgres never nests more than a few; stopping keeps hostile input cheap.
+    for _ in 0..32 {
         s = s.trim();
         if !s.starts_with('(') || !s.ends_with(')') {
             return s;
@@ -85,6 +89,7 @@ pub(crate) fn strip_parens(mut s: &str) -> &str {
         }
         s = &s[1..s.len() - 1];
     }
+    s
 }
 
 fn split_and(s: &str) -> Vec<&str> {
@@ -171,6 +176,9 @@ fn constant(s: &str) -> bool {
 /// Terms joined by AND that compare a column with a constant.
 /// `None` when an OR makes a single index the wrong answer.
 pub(crate) fn terms(filter: &str) -> Option<Vec<Term>> {
+    if filter.len() > MAX_COND {
+        return None;
+    }
     let mut out: Vec<Term> = Vec::new();
     for t in split_and(filter) {
         let t = strip_parens(t);
@@ -202,6 +210,9 @@ pub(crate) fn terms(filter: &str) -> Option<Vec<Term>> {
 
 /// In `(o.customer_id = c.id)`, the column that belongs to `table`.
 pub(crate) fn join_column(cond: &str, names: &[&str]) -> Option<String> {
+    if cond.len() > MAX_COND {
+        return None;
+    }
     split_and(cond).into_iter().find_map(|t| {
         let t = strip_parens(t);
         let at = find_top(t, " = ")?;

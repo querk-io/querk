@@ -141,9 +141,12 @@ fn one(file: &Path, db: Option<&str>, a: &Args, ratio: f64) -> Res<Outcome> {
     let json = explain(stmt, db, a.has("analyze"))?;
     let report = querk_core::analyze(&json).map_err(|e| e.0)?;
     if a.has("push") {
-        let name = file.file_stem().and_then(|s| s.to_str()).unwrap_or("query");
-        let v = api::push(name, &json)?;
-        println!("{}", api::push_line(name, &v));
+        // The dashboard is extra: not reaching it mustn't fail someone's build.
+        let name = saved_name(file);
+        match api::push(&name, &json) {
+            Ok(v) => println!("{}", render::plain(&api::push_line(&name, &v))),
+            Err(e) => eprintln!("{name}: not saved to querk.io. {}", render::plain(&e)),
+        }
     }
     let base = file.with_extension("plan.json");
     let old: Option<Plan> = match std::fs::read_to_string(&base) {
@@ -173,6 +176,24 @@ fn one(file: &Path, db: Option<&str>, a: &Args, ratio: f64) -> Res<Outcome> {
     })
 }
 
+/// `./queries/orders/list.sql` -> `queries/orders/list`, so two list.sql files stay apart.
+fn saved_name(file: &Path) -> String {
+    file.with_extension("")
+        .components()
+        .filter_map(|c| match c {
+            std::path::Component::Normal(s) => Some(s.to_string_lossy()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+/// A cursor takes exactly one statement, so the server itself refuses a second one,
+/// whatever `sql::single_statement` made of the text.
+const RUN_ONE: &str = "DO $querk$ DECLARE r record; o text := ''; BEGIN \
+    FOR r IN EXECUTE current_setting('querk.q') LOOP o := o || r.\"QUERY PLAN\"::text; END LOOP; \
+    PERFORM set_config('querk.plan', o, true); END $querk$";
+
 /// Ask psql, which already knows about TLS, .pgpass, service files and proxies.
 fn explain(stmt: &str, db: Option<&str>, analyze: bool) -> Res<String> {
     let params = sql::has_params(stmt);
@@ -195,15 +216,25 @@ fn explain(stmt: &str, db: Option<&str>, analyze: bool) -> Res<String> {
         }
         c.args(["-d", &safe]);
     }
-    // -c never interprets backslash commands inside a statement.
+    // -c never interprets backslash commands or :variables inside a statement.
+    c.env("PGCLIENTENCODING", "UTF8");
     c.args([
         "-c",
         "BEGIN READ ONLY",
         "-c",
         "SET LOCAL statement_timeout = '60s'",
     ]);
-    c.arg("-c").arg(format!("EXPLAIN ({opts})\n{stmt}\n"));
-    c.args(["-c", "ROLLBACK"]);
+    c.arg("-c").arg(format!(
+        "SET LOCAL querk.q = {}",
+        sql::literal(&format!("EXPLAIN ({opts})\n{stmt}\n"))
+    ));
+    c.args(["-c", RUN_ONE]);
+    c.args([
+        "-c",
+        "SELECT current_setting('querk.plan')",
+        "-c",
+        "ROLLBACK",
+    ]);
     let out = c.output().map_err(|e| match e.kind() {
         std::io::ErrorKind::NotFound => {
             "psql isn't installed; check needs it to reach your database".to_string()
@@ -217,11 +248,14 @@ fn explain(stmt: &str, db: Option<&str>, analyze: bool) -> Res<String> {
             .find(|l| l.contains("ERROR") || l.contains("error") || l.contains("FATAL"))
             .or(e.lines().next())
             .unwrap_or("psql failed");
-        let hint = if line.contains("GENERIC_PLAN") {
+        let hint = if params && (line.contains("GENERIC_PLAN") || line.contains("no parameter")) {
             " ($1 parameters need Postgres 16 or newer)"
         } else {
             ""
         };
+        if line.contains("multi-query") {
+            return Err("it holds more than one statement; put each query in its own file".into());
+        }
         return Err(format!("{}{hint}", line.trim()));
     }
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
@@ -269,7 +303,7 @@ fn percent_decode(s: &str) -> String {
 }
 
 fn print(f: &Path, o: &Outcome, on: bool) {
-    println!("\n{}", f.display());
+    println!("\n{}", render::plain(&f.display().to_string()));
     let list = |fs: &[Finding]| {
         for x in fs.iter().filter(|x| x.severity <= Severity::Medium) {
             println!("  {}: {}", render::word(x.severity), x.title);
@@ -293,7 +327,7 @@ fn print(f: &Path, o: &Outcome, on: bool) {
             );
             list(findings);
         }
-        Outcome::Failed(e) => println!("  Skipped: {e}"),
+        Outcome::Failed(e) => println!("  Skipped: {}", render::plain(e)),
     }
 }
 
@@ -373,6 +407,15 @@ mod tests {
             split_password("postgres://u:a%zz%é@h/d").1,
             Some("a%zz%é".into())
         );
+    }
+
+    #[test]
+    fn saved_names_keep_their_folder() {
+        assert_eq!(
+            saved_name(Path::new("./queries/a/list.sql")),
+            "queries/a/list"
+        );
+        assert_eq!(saved_name(Path::new("../x.sql")), "x");
     }
 
     #[test]

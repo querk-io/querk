@@ -5,7 +5,7 @@ use serde_json::Value;
 use crate::{
     bare, err,
     text::{result_refs, subplan_name},
-    Node, ParseError, Plan, Trigger, MAX_DEPTH,
+    Node, ParseError, Plan, Trigger, MAX_DEPTH, MAX_NODES, TOO_MANY,
 };
 
 pub(crate) fn parse(input: &str) -> Result<Plan, ParseError> {
@@ -140,6 +140,9 @@ fn walk(v: &Value, parent: Option<usize>, depth: usize, plan: &mut Plan) -> Resu
         return err("That plan is nested too deeply to read.");
     }
     let id = plan.nodes.len();
+    if id >= MAX_NODES {
+        return err(TOO_MANY);
+    }
     let loops = f(v, "Actual Loops");
     let never = loops == Some(0.0);
     let name = label(v);
