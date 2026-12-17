@@ -1,0 +1,2352 @@
+{
+ "date": "2026-12-17",
+ "servers": [
+  {
+   "image": "postgres:11-alpine",
+   "label": "Postgres 11",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.954,
+      0.131
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.618,
+      0.212
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      4.491,
+      0.043
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      13.559,
+      0.099
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      18.368,
+      0.4
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      163.442,
+      0.14
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "11.22"
+  },
+  {
+   "image": "postgres:12-alpine",
+   "label": "Postgres 12",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      12.395,
+      0.129
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      12.13,
+      0.196
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.423,
+      0.043
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      14.028,
+      0.085
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      19.75,
+      0.39
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      195.835,
+      0.14
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "12.22"
+  },
+  {
+   "image": "postgres:13-alpine",
+   "label": "Postgres 13",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      12.67,
+      0.18
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.778,
+      0.216
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.757,
+      0.085
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      13.246,
+      0.155
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      18.497,
+      0.398
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      199.672,
+      0.175
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 13
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "13.23"
+  },
+  {
+   "image": "postgres:14-alpine",
+   "label": "Postgres 14",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.778,
+      0.132
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      9.738,
+      0.171
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.335,
+      0.056
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.813,
+      0.115
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      16.796,
+      0.403
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      193.292,
+      0.217
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 13
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "14.25"
+  },
+  {
+   "image": "postgres:15-alpine",
+   "label": "Postgres 15",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.914,
+      0.12
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.308,
+      0.154
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.255,
+      0.046
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.217,
+      0.142
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      17.025,
+      0.415
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      198.176,
+      0.169
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "15.20"
+  },
+  {
+   "image": "postgres:16-alpine",
+   "label": "Postgres 16",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.669,
+      0.122
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      9.793,
+      0.182
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.182,
+      0.055
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.471,
+      0.093
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      16.948,
+      0.394
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      194.978,
+      0.172
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "16.16"
+  },
+  {
+   "image": "postgres:17-alpine",
+   "label": "Postgres 17",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.337,
+      0.12
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      9.605,
+      0.179
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.433,
+      0.064
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.656,
+      0.142
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      16.947,
+      0.443
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      191.264,
+      0.142
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "17.12"
+  },
+  {
+   "image": "postgres:18-alpine",
+   "label": "Postgres 18",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.554,
+      0.121
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.004,
+      0.206
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.278,
+      0.061
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.153,
+      0.093
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      16.926,
+      0.435
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      164.47,
+      0.172
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 3
+    },
+    {
+     "name": "except, union",
+     "nodes": 6
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 1
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "18.7"
+  },
+  {
+   "image": "postgres:19-alpine",
+   "label": "Postgres 19",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.375,
+      0.117
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      9.584,
+      0.187
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.35,
+      0.045
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.137,
+      0.099
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      15.609,
+      0.418
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      93.835,
+      0.145
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 3
+    },
+    {
+     "name": "except, union",
+     "nodes": 6
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 1
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "19.0"
+  },
+  {
+   "image": "supabase/postgres:17.12.0.009",
+   "label": "Supabase image",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.189,
+      0.128
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      9.501,
+      0.183
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.963,
+      0.067
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.418,
+      0.113
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      17.73,
+      0.416
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      186.515,
+      0.18
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "17.12"
+  },
+  {
+   "image": "timescale/timescaledb:2.32.3-pg17",
+   "label": "TimescaleDB 2.32",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      12.001,
+      0.146
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.267,
+      0.176
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      2.473,
+      0.053
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      12.906,
+      0.103
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      18.724,
+      0.409
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      183.119,
+      0.169
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    },
+    {
+     "name": "hypertable",
+     "nodes": 22
+    }
+   ],
+   "failed": [],
+   "server": "17.12"
+  },
+  {
+   "image": "citusdata/citus:15.0.0-alpine",
+   "label": "Citus 15.0",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.356,
+      0.14
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      10.579,
+      0.194
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.324,
+      0.063
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      11.802,
+      0.1
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      17.073,
+      0.42
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      178.176,
+      0.171
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 3
+    },
+    {
+     "name": "except, union",
+     "nodes": 6
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 1
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    },
+    {
+     "name": "distributed table",
+     "nodes": 5
+    }
+   ],
+   "failed": [],
+   "server": "18.7"
+  },
+  {
+   "image": "google/alloydbomni:16.14.0-bookworm",
+   "label": "AlloyDB Omni 16.14",
+   "passed": [
+    {
+     "name": "filter and sort",
+     "nodes": 4,
+     "rule": "seq-scan-filter",
+     "ms": [
+      9.707,
+      0.174
+     ]
+    },
+    {
+     "name": "lookup by column",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      6.956,
+      0.195
+     ]
+    },
+    {
+     "name": "lookup by lower()",
+     "nodes": 1,
+     "rule": "seq-scan-filter",
+     "ms": [
+      3.957,
+      0.053
+     ]
+    },
+    {
+     "name": "prefix LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      8.202,
+      0.096
+     ]
+    },
+    {
+     "name": "contains LIKE",
+     "nodes": 2,
+     "rule": "seq-scan-filter",
+     "ms": [
+      12.948,
+      0.412
+     ]
+    },
+    {
+     "name": "quoted names",
+     "nodes": 1,
+     "rule": "seq-scan-filter"
+    },
+    {
+     "name": "join without an index",
+     "nodes": 4,
+     "rule": "nested-seq-scan",
+     "ms": [
+      146.995,
+      0.174
+     ]
+    },
+    {
+     "name": "sort to disk",
+     "nodes": 2,
+     "rule": "sort-spill"
+    },
+    {
+     "name": "hash to disk",
+     "nodes": 5,
+     "rule": "hash-spill"
+    },
+    {
+     "name": "related columns",
+     "nodes": 5
+    },
+    {
+     "name": "deep OFFSET",
+     "nodes": 2,
+     "rule": "deep-offset"
+    },
+    {
+     "name": "stale visibility map",
+     "nodes": 2,
+     "rule": "heap-fetches"
+    },
+    {
+     "name": "foreign key without an index",
+     "nodes": 2,
+     "rule": "slow-trigger"
+    },
+    {
+     "name": "insert",
+     "nodes": 2
+    },
+    {
+     "name": "update join",
+     "nodes": 5
+    },
+    {
+     "name": "upsert",
+     "nodes": 2
+    },
+    {
+     "name": "partitions",
+     "nodes": 5
+    },
+    {
+     "name": "partition pruned at run time",
+     "nodes": 8
+    },
+    {
+     "name": "BRIN",
+     "nodes": 3
+    },
+    {
+     "name": "parallel aggregate",
+     "nodes": 5
+    },
+    {
+     "name": "CTE and subplans",
+     "nodes": 10
+    },
+    {
+     "name": "recursive CTE",
+     "nodes": 5
+    },
+    {
+     "name": "window",
+     "nodes": 3
+    },
+    {
+     "name": "set operations",
+     "nodes": 6
+    },
+    {
+     "name": "except, union",
+     "nodes": 10
+    },
+    {
+     "name": "semi and anti join",
+     "nodes": 8
+    },
+    {
+     "name": "outer joins",
+     "nodes": 7
+    },
+    {
+     "name": "merge join",
+     "nodes": 5
+    },
+    {
+     "name": "lateral",
+     "nodes": 5
+    },
+    {
+     "name": "bitmap OR",
+     "nodes": 5
+    },
+    {
+     "name": "never executed",
+     "nodes": 3
+    },
+    {
+     "name": "grouping sets",
+     "nodes": 2
+    },
+    {
+     "name": "backward index scan",
+     "nodes": 2
+    },
+    {
+     "name": "row locks",
+     "nodes": 2
+    }
+   ],
+   "failed": [],
+   "server": "16.14"
+  }
+ ]
+}

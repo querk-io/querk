@@ -1,0 +1,58 @@
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=108592.70..108592.82 rows=50 width=73) (actual time=189.617..195.210 rows=50 loops=1)
+   Buffers: shared hit=61850
+   ->  Sort  (cost=108592.70..108600.23 rows=3015 width=73) (actual time=180.251..185.842 rows=50 loops=1)
+         Sort Key: o.created_at DESC
+         Sort Method: top-N heapsort  Memory: 37kB
+         Buffers: shared hit=61850
+         ->  GroupAggregate  (cost=103958.05..108492.54 rows=3015 width=73) (actual time=177.065..185.704 rows=948 loops=1)
+               Group Key: o.id, c.email
+               Buffers: shared hit=61847
+               ->  Incremental Sort  (cost=103958.05..108417.16 rows=3015 width=51) (actual time=177.045..185.110 rows=2844 loops=1)
+                     Sort Key: o.id, c.email
+                     Presorted Key: o.id
+                     Full-sort Groups: 87  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+                     Buffers: shared hit=61847
+                     ->  Nested Loop  (cost=103956.60..108281.49 rows=3015 width=51) (actual time=176.943..184.808 rows=2844 loops=1)
+                           Buffers: shared hit=61844
+                           ->  Gather Merge  (cost=103956.30..104307.45 rows=3015 width=30) (actual time=176.823..182.646 rows=2844 loops=1)
+                                 Workers Planned: 2
+                                 Workers Launched: 2
+                                 Buffers: shared hit=59000
+                                 ->  Sort  (cost=102956.28..102959.42 rows=1256 width=30) (actual time=164.911..164.946 rows=948 loops=3)
+                                       Sort Key: o.id
+                                       Sort Method: quicksort  Memory: 70kB
+                                       Buffers: shared hit=59000
+                                       Worker 0:  Sort Method: quicksort  Memory: 69kB
+                                       Worker 1:  Sort Method: quicksort  Memory: 68kB
+                                       ->  Parallel Hash Join  (cost=27211.24..102891.63 rows=1256 width=30) (actual time=24.413..164.646 rows=948 loops=3)
+                                             Hash Cond: (i.order_id = o.id)
+                                             Buffers: shared hit=58886
+                                             ->  Parallel Seq Scan on order_items i  (cost=0.00..69117.90 rows=2499990 width=18) (actual time=0.006..52.052 rows=2000000 loops=3)
+                                                   Buffers: shared hit=44118
+                                             ->  Parallel Hash  (cost=27206.00..27206.00 rows=419 width=20) (actual time=24.158..24.159 rows=316 loops=3)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 104kB
+                                                   Buffers: shared hit=14706
+                                                   ->  Parallel Seq Scan on orders o  (cost=0.00..27206.00 rows=419 width=20) (actual time=23.508..24.076 rows=316 loops=3)
+                                                         Filter: ((created_at >= '2026-08-15 00:00:00+00'::timestamp with time zone) AND (status = 'refunded'::text))
+                                                         Rows Removed by Filter: 666351
+                                                         Buffers: shared hit=14706
+                           ->  Memoize  (cost=0.30..3.91 rows=1 width=29) (actual time=0.001..0.001 rows=1 loops=2844)
+                                 Cache Key: o.customer_id
+                                 Cache Mode: logical
+                                 Hits: 1896  Misses: 948  Evictions: 0  Overflows: 0  Memory Usage: 123kB
+                                 Buffers: shared hit=2844
+                                 ->  Index Scan using customers_pkey on customers c  (cost=0.29..3.90 rows=1 width=29) (actual time=0.002..0.002 rows=1 loops=948)
+                                       Index Cond: (id = o.customer_id)
+                                       Buffers: shared hit=2844
+ Planning:
+   Buffers: shared hit=294
+ Planning Time: 1.139 ms
+ JIT:
+   Functions: 55
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.778 ms (Deform 0.862 ms), Inlining 0.000 ms, Optimization 1.158 ms, Emission 19.697 ms, Total 22.634 ms
+ Execution Time: 209.084 ms
+(54 rows)
+

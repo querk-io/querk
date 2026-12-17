@@ -1,0 +1,21 @@
+                                 QUERY PLAN                                  
+-----------------------------------------------------------------------------
+ Limit
+   CTE m
+     ->  HashAggregate
+           Group Key: orders.customer_id
+           ->  Seq Scan on orders
+   InitPlan 3
+     ->  Aggregate
+           ->  CTE Scan on m m_1
+   ->  Nested Loop
+         ->  CTE Scan on m
+               Filter: (s > (InitPlan 3).col1)
+         ->  Index Only Scan using customers_pkey on customers c
+               Index Cond: (id = m.customer_id)
+         SubPlan 2
+           ->  Aggregate
+                 ->  Index Only Scan using order_items_pkey on order_items i
+                       Index Cond: (id = c.id)
+(17 rows)
+

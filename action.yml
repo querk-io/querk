@@ -1,0 +1,49 @@
+name: Querk plan check
+description: EXPLAIN your queries on every pull request and fail when a plan gets worse.
+author: Medina Digital LLC
+branding: { icon: activity, color: blue }
+inputs:
+  paths:
+    description: Files or folders of .sql queries, one per line.
+    default: queries
+  database-url:
+    description: Postgres connection string. Use a throwaway or read-only database.
+    required: true
+  analyze:
+    description: Set to true to run each query and measure it, in a read-only transaction.
+    default: "false"
+  max-ratio:
+    description: How many times slower or dearer a plan may get before it counts as worse.
+    default: "1.5"
+  strict:
+    description: Set to true to also fail on high-severity findings.
+    default: "false"
+  comment:
+    description: Set to false to keep the result out of the pull request conversation.
+    default: "true"
+  api-key:
+    description: Optional. Also saves each plan to your querk.io dashboard.
+    default: ""
+  github-token:
+    description: Used to post the comment. Needs pull-requests write.
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Install querk
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/scripts/install.sh" "$RUNNER_TEMP/querk-bin"
+    - name: Check plans
+      shell: bash
+      # Inputs go through the environment, never into the script text.
+      env:
+        QUERK_BIN: ${{ runner.temp }}/querk-bin/querk
+        DATABASE_URL: ${{ inputs.database-url }}
+        IN_PATHS: ${{ inputs.paths }}
+        IN_ANALYZE: ${{ inputs.analyze }}
+        IN_RATIO: ${{ inputs.max-ratio }}
+        IN_STRICT: ${{ inputs.strict }}
+        IN_COMMENT: ${{ inputs.comment }}
+        QUERK_API_KEY: ${{ inputs.api-key }}
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/action.sh"

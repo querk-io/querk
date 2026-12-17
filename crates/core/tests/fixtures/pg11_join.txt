@@ -1,0 +1,28 @@
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=1449.50..10051.85 rows=20 width=17) (actual time=16.633..18.598 rows=1 loops=1)
+   Group Key: c.region
+   Buffers: shared hit=7124
+   ->  Gather  (cost=1449.50..10051.45 rows=40 width=17) (actual time=16.490..18.592 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=7124
+         ->  Partial GroupAggregate  (cost=449.50..9047.45 rows=20 width=17) (actual time=14.562..14.564 rows=1 loops=3)
+               Group Key: c.region
+               Buffers: shared hit=7124
+               ->  Hash Join  (cost=449.50..9005.76 rows=8298 width=9) (actual time=0.956..14.254 rows=6667 loops=3)
+                     Hash Cond: (o.customer_id = c.id)
+                     Buffers: shared hit=7124
+                     ->  Parallel Seq Scan on orders o  (cost=0.00..8118.67 rows=166667 width=4) (actual time=0.005..5.390 rows=133333 loops=3)
+                           Buffers: shared hit=6452
+                     ->  Hash  (cost=437.00..437.00 rows=1000 width=13) (actual time=0.896..0.897 rows=1000 loops=3)
+                           Buckets: 1024  Batches: 1  Memory Usage: 55kB
+                           Buffers: shared hit=561
+                           ->  Seq Scan on customers c  (cost=0.00..437.00 rows=1000 width=13) (actual time=0.007..0.785 rows=1000 loops=3)
+                                 Filter: (region = 'region-3'::text)
+                                 Rows Removed by Filter: 19000
+                                 Buffers: shared hit=561
+ Planning Time: 0.376 ms
+ Execution Time: 18.683 ms
+(24 rows)
+

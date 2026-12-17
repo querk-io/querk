@@ -1,0 +1,41 @@
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=13154.16..13626.92 rows=100 width=12) (actual time=51.511..51.819 rows=100.00 loops=1)
+   Buffers: shared hit=6857
+   CTE m
+     ->  HashAggregate  (cost=12452.00..12702.66 rows=20053 width=36) (actual time=47.009..49.027 rows=20000.00 loops=1)
+           Group Key: orders.customer_id
+           Batches: 1  Memory Usage: 7697kB
+           Buffers: shared hit=6452
+           ->  Seq Scan on orders  (cost=0.00..10452.00 rows=400000 width=10) (actual time=0.007..8.629 rows=400000.00 loops=1)
+                 Buffers: shared hit=6452
+   InitPlan 3
+     ->  Aggregate  (cost=451.19..451.20 rows=1 width=32) (actual time=4.423..4.424 rows=1.00 loops=1)
+           ->  CTE Scan on m m_1  (cost=0.00..401.06 rows=20053 width=32) (actual time=0.000..3.595 rows=20000.00 loops=1)
+                 Storage: Memory  Maximum Storage: 1038kB
+   ->  Nested Loop  (cost=0.29..31514.93 rows=6666 width=12) (actual time=51.509..51.813 rows=100.00 loops=1)
+         Buffers: shared hit=6857
+         ->  CTE Scan on m  (cost=0.00..451.19 rows=6684 width=4) (actual time=51.438..51.451 rows=100.00 loops=1)
+               Filter: (s > (InitPlan 3).col1)
+               Rows Removed by Filter: 95
+               Storage: Memory  Maximum Storage: 1038kB
+               Buffers: shared hit=6452
+         ->  Index Only Scan using customers_pkey on customers c  (cost=0.29..0.34 rows=1 width=4) (actual time=0.002..0.002 rows=1.00 loops=100)
+               Index Cond: (id = m.customer_id)
+               Heap Fetches: 0
+               Index Searches: 100
+               Buffers: shared hit=201
+         SubPlan 2
+           ->  Aggregate  (cost=4.31..4.32 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=100)
+                 Buffers: shared hit=204
+                 ->  Index Only Scan using order_items_pkey on order_items i  (cost=0.29..4.31 rows=1 width=0) (actual time=0.002..0.002 rows=1.00 loops=100)
+                       Index Cond: (id = c.id)
+                       Heap Fetches: 0
+                       Index Searches: 100
+                       Buffers: shared hit=204
+ Planning:
+   Buffers: shared hit=159 read=2
+ Planning Time: 0.589 ms
+ Execution Time: 52.336 ms
+(37 rows)
+

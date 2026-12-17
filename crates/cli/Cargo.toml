@@ -1,0 +1,18 @@
+[package]
+name = "querk"
+description = "Read, compare and guard Postgres query plans from the terminal, CI and your editor."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "querk"
+path = "src/main.rs"
+
+[dependencies]
+querk-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ureq = { version = "2", default-features = false, features = ["tls"] }

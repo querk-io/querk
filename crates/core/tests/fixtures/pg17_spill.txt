@@ -1,0 +1,14 @@
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=387577.69..392577.69 rows=2000000 width=25) (actual time=546.793..676.486 rows=2000000 loops=1)
+   Sort Key: customer_id, created_at
+   Sort Method: external merge  Disk: 82224kB
+   Buffers: shared hit=14712, temp read=30830 written=30977
+   ->  Seq Scan on orders  (cost=0.00..34706.00 rows=2000000 width=25) (actual time=0.006..52.815 rows=2000000 loops=1)
+         Buffers: shared hit=14706
+ Planning:
+   Buffers: shared hit=127
+ Planning Time: 0.561 ms
+ Execution Time: 712.618 ms
+(10 rows)
+

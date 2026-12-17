@@ -1,0 +1,26 @@
+# Copy to .github/workflows/query-plans.yml
+name: Query plans
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  plans:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: ci }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    env:
+      DATABASE_URL: postgres://postgres:ci@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v5
+      # An empty table always gets a Seq Scan. Load your schema plus either sample
+      # data or production statistics (pg_dump --statistics-only, Postgres 18 and up).
+      - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/schema.sql -f db/sample.sql -c 'ANALYZE'
+      - uses: @REPO@@v0.1.0
+        with:
+          paths: queries
+          database-url: ${{ env.DATABASE_URL }}
