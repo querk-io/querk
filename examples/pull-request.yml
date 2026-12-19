@@ -20,7 +20,7 @@ jobs:
       # An empty table always gets a Seq Scan. Load your schema plus either sample
       # data or production statistics (pg_dump --statistics-only, Postgres 18 and up).
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/schema.sql -f db/sample.sql -c 'ANALYZE'
-      - uses: @REPO@@v0.1.0
+      - uses: querk-io/querk@v0.1.0
         with:
           paths: queries
           database-url: ${{ env.DATABASE_URL }}

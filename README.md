@@ -41,7 +41,7 @@ Exit codes: 0 fine, 1 a plan got worse, 2 something went wrong.
 ## In a pull request
 
 ```yaml
-- uses: @REPO@@v0.1.0
+- uses: querk-io/querk@v0.1.0
   with:
     paths: queries
     database-url: ${{ env.DATABASE_URL }}
